@@ -8,8 +8,7 @@
 | Rol | Nombre |
 |---|---|
 | Clienta del salón | Mariana Robles, 29 años |
-| Entrevistador | [Integrante A] |
-| Quien tomó notas | [Integrante B] |
+| Entrevistador y notas | Mario |
 
 ---
 
