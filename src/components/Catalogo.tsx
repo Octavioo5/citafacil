@@ -12,7 +12,7 @@ interface CatalogoProps {
 
 export default function Catalogo({ servicios }: CatalogoProps) {
   return (
-    <section className="w-full max-w-md mx-auto" aria-labelledby="titulo-catalogo">
+    <section className="w-full max-w-md" aria-labelledby="titulo-catalogo">
       <h2
         id="titulo-catalogo"
         className="font-display text-2xl font-semibold text-tinta mb-4"
