@@ -19,12 +19,15 @@ Si un requisito no está escrito ahí, **pregunta**; no lo inventes.
 ## Forma de trabajo (obligatoria)
 
 1. **Un ticket a la vez.** El ticket vive en Linear; cita su ID (`CF-07`).
-2. Crea una rama: `feature/CF-07-reserva` o `fix/CF-14-traslape`.
-3. Implementa **solo** lo que piden los criterios de aceptación.
-4. Escribe o ajusta pruebas del caso principal y del caso límite.
-5. Corre `npm test` y `npm run build` y **pega la salida** en el ticket.
-6. Comenta en Linear: qué hiciste, qué probaste, archivos tocados, dudas.
-7. **Nunca hagas merge a `main`.** La revisión y el merge los hace una persona.
+2. **Cuida el cupo de IA.** El plan gratuito da ~20 peticiones por modelo y día. Trabaja en
+   pasos pequeños: lee solo los archivos que necesites, no repitas lecturas y no pidas
+   confirmaciones que no aporten. Si un ticket es grande, entrega primero lo esencial.
+3. Crea una rama: `feature/CF-07-reserva` o `fix/CF-14-traslape`.
+4. Implementa **solo** lo que piden los criterios de aceptación.
+5. Escribe o ajusta pruebas del caso principal y del caso límite.
+6. Corre `npm test` y `npm run build` y **pega la salida** en el ticket.
+7. Comenta en Linear: qué hiciste, qué probaste, archivos tocados, dudas.
+8. **Nunca hagas merge a `main`.** La revisión y el merge los hace una persona.
 
 ## El esqueleto ya existe
 

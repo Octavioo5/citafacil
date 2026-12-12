@@ -131,34 +131,54 @@ Medido ese día, llamando a la API modelo por modelo:
 | `gemini-3.8-flash` | agotado a los 20 minutos de uso |
 | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | disponibles |
 
-### Solución adoptada: Groq (gratis, sin tarjeta)
+### Groq: probado y descartado (2026-12-12)
 
-**1,000 peticiones al día** en el plan gratuito, contra 20 de Google.
+Se probó Groq porque ofrece **1,000 peticiones al día** gratis y sin tarjeta. **No
+sirve**, y conviene saber por qué antes de volver a intentarlo:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\usar-groq.ps1
+```
+413 Request too large for model `openai/gpt-oss-120b`
+on tokens per minute (TPM): Limit 8000
 ```
 
-El script abre Groq, pide la clave, comprueba que sea válida, elige el mejor modelo que
-acepte *tool calling*, la guarda en el `.env` de Hermes, declara el proveedor
-`providers.groq` (Groq no viene en el registro interno, pero Hermes acepta proveedores
-declarados a mano) y hace una prueba real.
+Hermes, **solo con su prompt de sistema y sus herramientas, ya pesa ~11,400 tokens**.
+El plan gratuito de Groq permite 8,000 tokens por minuto, así que rechaza la petición
+incluso antes de empezar a conversar. No es configuración: es un muro del plan.
 
-**Contra:** el plan gratuito da solo **8,000 tokens por minuto**. Por eso:
+`scripts/usar-groq.ps1` sigue existiendo, pero ahora avisa de esto y solo corre si se
+le pasa `-Forzar`. La clave quedó guardada en el `.env`; el proveedor `providers.groq`
+está declarado en `config.yaml` por si algún día hay plan de pago.
 
-- No pegar documentos largos en el chat; pedirle que lea los archivos con sus herramientas.
-- Si aparece un `429` por tokens, esperar un minuto y repetir el ticket.
-- Para tareas cortas, `-Modelo openai/gpt-oss-20b` gasta menos.
+### Estrategia adoptada: rotar los modelos de Gemini
 
-Alternativas si Groq no basta:
+Como el cupo es de 20 peticiones **por modelo**, y hay 7 modelos usables, se pueden
+sumar ~140 peticiones al día sin pagar. Cuando aparezca un `429`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\elegir-modelo.ps1
+```
+
+Prueba en este orden y deja Hermes en el primero que responda:
+
+`gemini-3.8-flash` → `gemini-3.5-flash` → `gemini-3.6-flash` → `gemini-flash-latest` →
+`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-flash-lite-latest`
+
+Reglas para que rinda el cupo:
+
+- **Un ticket a la vez** y prompts cortos; no pegar documentos en el chat (que los lea
+  con sus herramientas).
+- No pedirle explicaciones ni resúmenes extra: cada respuesta gasta una petición.
+- Si un ticket es grande, partirlo en dos.
+- Los *lite* responden más rápido y suelen tener cupo cuando los `flash` ya no.
+
+Si aun así no alcanza:
 
 | Proveedor | Coste | Límite |
 |---|---|---|
 | OpenRouter | $10 una vez | 1,000 peticiones/día en modelos `:free` → `scripts\usar-openrouter.ps1` |
 | Google con facturación activa | ~$1–3 el proyecto | Sin límite diario práctico |
-| Gemini gratuito | $0 | 20 peticiones/día por modelo |
+| Nous Portal | suscripción | Incluye herramientas y 300+ modelos |
 
-Para volver a Gemini: `scripts\usar-groq.ps1 -Revertir`.
 
 
 ## Dónde quedó todo

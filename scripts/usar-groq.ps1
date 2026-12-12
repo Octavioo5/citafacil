@@ -14,7 +14,8 @@
 param(
   [string]$Clave  = "",
   [string]$Modelo = "",
-  [switch]$Revertir
+  [switch]$Revertir,
+  [switch]$Forzar
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,6 +46,24 @@ if ($Revertir) {
 }
 
 # ------------------------------------------------------------------ 1. la clave
+if (-not $Forzar) {
+  Write-Host "ALTO: Groq gratis NO sirve para Hermes (probado el 2026-12-12)." -ForegroundColor Red
+  Write-Host ""
+  Write-Host "  El plan gratuito da 8,000 tokens por minuto (TPM)."
+  Write-Host "  Hermes, solo con su prompt de sistema y sus herramientas, ya pesa ~11,400 tokens."
+  Write-Host "  Groq responde 413 'Request too large' antes de empezar a conversar:"
+  Write-Host ""
+  Write-Host "    413 Request too large for model openai/gpt-oss-120b ... (TPM): Limit 8000"
+  Write-Host ""
+  Write-Host "  No es un ajuste de configuracion: es un muro del plan gratuito." -ForegroundColor Yellow
+  Write-Host "  Alternativas:"
+  Write-Host "    scripts\elegir-modelo.ps1    (Gemini: 20 peticiones/dia por modelo, rotando ~140)"
+  Write-Host "    scripts\usar-openrouter.ps1  (OpenRouter: 50/dia gratis; 1,000/dia con \$10)"
+  Write-Host ""
+  Write-Host "  Si aun asi quieres configurarlo: agrega -Forzar" -ForegroundColor DarkGray
+  exit 1
+}
+
 if (-not $Clave) {
   Write-Host "Paso 1. Se abre Groq en el navegador."
   Write-Host "        Entra con tu cuenta de Google (no pide tarjeta)."
