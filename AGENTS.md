@@ -39,7 +39,8 @@ Si un requisito no está escrito ahí, **pregunta**; no lo inventes.
 ## Reglas técnicas
 
 - Stack: React + Vite + TypeScript, Express + `node:sqlite`, zod. No cambies de stack.
-- **No agregues dependencias** sin pedir permiso.
+- **En PowerShell usa `npm.cmd`**, no `npm` (la política de ejecución bloquea `npm.ps1`).
+- No agregues dependencias sin pedir permiso.
 - Las reglas de negocio se validan en el servidor, dentro de una transacción.
 - Fechas y horas en hora local del salón (`America/Mazatlan`), nunca en UTC.
 - Textos de interfaz en español, claros y sin tecnicismos.
