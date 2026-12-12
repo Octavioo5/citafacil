@@ -104,32 +104,61 @@ Si Linear no responde o falla la conexión:
 | `The free tier is not available` | Ya se usó el trial en este equipo | Usar clave de Google/OpenRouter |
 | Linear pide permisos otra vez | Token vencido | `hermes connectors connect linear --reconnect` |
 | Hermes responde lento | Modelo gratuito saturado | Cambiar a Gemini (`hermes model`) |
-| `429 Too Many Requests` de Google | Se agotó el cupo diario **de ese modelo** | `powershell -ExecutionPolicy Bypass -File scripts\elegir-modelo.ps1` |
+| `429 Too Many Requests` de Google | Se agotó el cupo diario de ese modelo | Cambiar de proveedor (ver abajo) |
+| Hermes «se queda pensando» 10 minutos | Está reintentando tras un 429 | Ya se configuró `agent.api_max_retries = 1`: ahora falla al instante |
 
-### Cuando Google dice 429 (cupo agotado)
+### El cupo gratuito de Google no alcanza (comprobado)
 
-El plan gratuito de Google limita las peticiones **por modelo y por día**. Un ticket de
-Hermes gasta decenas de peticiones, así que se agota rápido. Lo comprobado el 2026-12-11:
+El 2026-12-11, a mitad del ticket CF-05, Hermes se quedó 10 minutos esperando y luego
+abandonó. El registro decía, textualmente:
 
-| Modelo | Estado ese día |
+```
+Rate limit exceeded for model gemini-3.8-flash
+(limit: 20 requests per day on Free Tier). Please retry in 4h12m21s
+```
+
+Son **20 peticiones al día por modelo**, y Hermes gasta de 3 a 10 por mensaje. Un solo
+ticket agota el cupo del modelo en unos 10 minutos. Rotar entre modelos
+(`scripts/elegir-modelo.ps1`) ayuda, pero suma 20 más por modelo: **no sostiene 19
+tickets**.
+
+Medido ese día, llamando a la API modelo por modelo:
+
+| Modelo | Estado |
 |---|---|
 | `gemini-3.5-flash` | agotado (429) |
 | `gemini-3.6-flash` | agotado (429) |
-| `gemini-3.8-flash` | **disponible** |
+| `gemini-3.8-flash` | agotado a los 20 minutos de uso |
 | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | disponibles |
 
-Por eso **no hay que esperar al día siguiente**: se cambia de modelo. El script
-`scripts/elegir-modelo.ps1` prueba la lista de mejor a más económico y deja Hermes
-apuntando al primero que responda.
+### Solución adoptada: Groq (gratis, sin tarjeta)
 
-Si ningún modelo responde, queda la alternativa de **OpenRouter** (cuenta gratis, sin
-tarjeta, 50 peticiones diarias en sus modelos `:free`):
+**1,000 peticiones al día** en el plan gratuito, contra 20 de Google.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\usar-openrouter.ps1
+powershell -ExecutionPolicy Bypass -File scripts\usar-groq.ps1
 ```
 
-Para volver a Gemini después: el mismo script con `-Revertir`.
+El script abre Groq, pide la clave, comprueba que sea válida, elige el mejor modelo que
+acepte *tool calling*, la guarda en el `.env` de Hermes, declara el proveedor
+`providers.groq` (Groq no viene en el registro interno, pero Hermes acepta proveedores
+declarados a mano) y hace una prueba real.
+
+**Contra:** el plan gratuito da solo **8,000 tokens por minuto**. Por eso:
+
+- No pegar documentos largos en el chat; pedirle que lea los archivos con sus herramientas.
+- Si aparece un `429` por tokens, esperar un minuto y repetir el ticket.
+- Para tareas cortas, `-Modelo openai/gpt-oss-20b` gasta menos.
+
+Alternativas si Groq no basta:
+
+| Proveedor | Coste | Límite |
+|---|---|---|
+| OpenRouter | $10 una vez | 1,000 peticiones/día en modelos `:free` → `scripts\usar-openrouter.ps1` |
+| Google con facturación activa | ~$1–3 el proyecto | Sin límite diario práctico |
+| Gemini gratuito | $0 | 20 peticiones/día por modelo |
+
+Para volver a Gemini: `scripts\usar-groq.ps1 -Revertir`.
 
 
 ## Dónde quedó todo
