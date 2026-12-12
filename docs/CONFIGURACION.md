@@ -104,6 +104,33 @@ Si Linear no responde o falla la conexión:
 | `The free tier is not available` | Ya se usó el trial en este equipo | Usar clave de Google/OpenRouter |
 | Linear pide permisos otra vez | Token vencido | `hermes connectors connect linear --reconnect` |
 | Hermes responde lento | Modelo gratuito saturado | Cambiar a Gemini (`hermes model`) |
+| `429 Too Many Requests` de Google | Se agotó el cupo diario **de ese modelo** | `powershell -ExecutionPolicy Bypass -File scripts\elegir-modelo.ps1` |
+
+### Cuando Google dice 429 (cupo agotado)
+
+El plan gratuito de Google limita las peticiones **por modelo y por día**. Un ticket de
+Hermes gasta decenas de peticiones, así que se agota rápido. Lo comprobado el 2026-12-11:
+
+| Modelo | Estado ese día |
+|---|---|
+| `gemini-3.5-flash` | agotado (429) |
+| `gemini-3.6-flash` | agotado (429) |
+| `gemini-3.8-flash` | **disponible** |
+| `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` | disponibles |
+
+Por eso **no hay que esperar al día siguiente**: se cambia de modelo. El script
+`scripts/elegir-modelo.ps1` prueba la lista de mejor a más económico y deja Hermes
+apuntando al primero que responda.
+
+Si ningún modelo responde, queda la alternativa de **OpenRouter** (cuenta gratis, sin
+tarjeta, 50 peticiones diarias en sus modelos `:free`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\usar-openrouter.ps1
+```
+
+Para volver a Gemini después: el mismo script con `-Revertir`.
+
 
 ## Dónde quedó todo
 

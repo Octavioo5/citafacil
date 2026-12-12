@@ -96,6 +96,7 @@ comandos). Así la IA no «opina»: demuestra.
 |---|---|---|---|
 | 2026-12-11 | El modelo `gemini-2.5-flash` que eligió el asistente ya no existe para cuentas nuevas (`HTTP 404 NOT_FOUND`) | Se cambió a `gemini-3.5-flash` con `hermes config set model` y se probó con `hermes -z` | No confiar en el modelo por defecto del instalador: probarlo antes de trabajar |
 | 2026-12-11 | Linear aparecía `not connected` aunque la app ya estaba autorizada en el navegador | Se repitió `hermes connectors connect linear` y se completó el flujo hasta la confirmación en la terminal | El OAuth termina cuando la terminal lo confirma, no cuando el navegador dice «listo» |
+| 2026-12-11 | A media tarde Google empezó a devolver `429 Too Many Requests` en `gemini-3.5-flash` y Hermes dejó de trabajar en pleno ticket | Se midió el cupo modelo por modelo con llamadas directas a la API: `3.5` y `3.6` agotados, `3.8` y los *lite* disponibles. Se cambió a `gemini-3.8-flash` y se automatizó con `scripts/elegir-modelo.ps1` | El cupo gratuito de Google es **por modelo**, no por cuenta: cambiar de modelo devuelve el servicio sin esperar al día siguiente |
 
 ## 8. Métricas del sprint
 
