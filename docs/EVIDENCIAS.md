@@ -1,0 +1,68 @@
+# Evidencias
+
+> Esto es lo que se califica. No basta con decir «lo hicimos»: hay que poder mostrarlo.
+> Guardar las capturas en `evidencias/` con el nombre indicado.
+
+---
+
+## Día 1 · Análisis
+
+| # | Evidencia | Archivo | Dónde se ve |
+|---|---|---|---|
+| E-01 | Hermes instalado y respondiendo | `e01-hermes-version.png` | Terminal: `hermes --version` + un chat real |
+| E-02 | Linear conectado a Hermes | `e02-linear-conectado.png` | Chat: «connect Linear» + confirmación |
+| E-03 | Proyecto y backlog en Linear | `e03-tablero.png` | Tablero con las 18 tareas |
+| E-04 | Entrevista con el cliente | `e04-entrevista.md` | Notas con fecha y hora |
+| E-05 | Historias aprobadas | `e05-historias.png` | Linear con criterios de aceptación |
+
+## Día 2 · Diseño
+
+| # | Evidencia | Archivo |
+|---|---|---|
+| E-06 | Modelo de datos y diagrama | `e06-modelo.png` |
+| E-07 | Wireframes | `e07-wireframes.png` |
+| E-08 | ADRs revisados por el líder | `e08-adr.png` |
+
+## Días 3–4 · Desarrollo
+
+| # | Evidencia | Archivo | Qué demuestra |
+|---|---|---|---|
+| E-09 | Ticket con prompt y respuesta de Hermes | `e09-ticket-hermes.png` | La IA trabajó desde Linear |
+| E-10 | Comentario de revisión del líder | `e10-revision.png` | Hay revisión humana, no solo «done» |
+| E-11 | Solicitud de cambio CR-01 | `e11-cambio.png` | El cliente pidió y decidió |
+| E-12 | Rama y commits por ticket | `e12-git-log.png` | Trazabilidad |
+| E-13 | Pantalla funcionando (móvil) | `e13-reserva.png` | Producto real |
+
+## Día 5 · Pruebas
+
+| # | Evidencia | Archivo | Qué demuestra |
+|---|---|---|---|
+| E-14 | `npm test` en verde | `e14-tests.png` | 16 casos automáticos |
+| E-15 | Bug B-01 reproducido y corregido | `e15-bug.png` | Ciclo de corrección |
+| E-16 | Checklist manual firmado | `e16-checklist.png` | Aceptación del cliente |
+| E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba |
+
+## Día 6 · Implementación
+
+| # | Evidencia | Archivo |
+|---|---|---|
+| E-18 | URL en producción con HTTPS | `e18-produccion.png` |
+| E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` |
+| E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` |
+| E-21 | Acta firmada | `e21-acta.png` |
+| E-22 | Retrospectiva | `e22-retro.png` |
+
+---
+
+## Reglas para las capturas
+
+1. Que se vea **fecha y hora** (barra de Windows o del navegador).
+2. Que se vea **quién** lo hizo (usuario de Linear, terminal, navegador).
+3. Nada de capturas recortadas que no dejen ver el contexto.
+4. Nombrarlas como se indica: así el profesor las encuentra y tú no las pierdes.
+
+## Respaldo de las evidencias
+
+- Carpeta `evidencias/` en el repositorio (sin datos personales reales).
+- Copia en la nube (Drive/OneDrive) por si falla la laptop.
+- La demo se hace desde el repositorio, no desde una memoria USB.

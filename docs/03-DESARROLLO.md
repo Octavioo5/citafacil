@@ -1,0 +1,103 @@
+# 03 · Desarrollo
+
+> Fase 3. El trabajo se organiza en **Linear** y lo ejecuta **Hermes** por tickets.
+> Las personas no escriben el código: escriben el ticket, revisan y deciden.
+
+---
+
+## 1. Flujo de trabajo (el mismo todos los días)
+
+```
+Cliente pide  →  Líder escribe ticket  →  Hermes implementa  →  Líder revisa
+   (Linear)         con criterios            en rama            contra DoD
+                                                                     │
+                    ┌────────────────────────────────────────────────┤
+                    ▼                                                ▼
+            Solicitud de cambio                                  Aprobado
+            (vuelve a Hermes)                              → merge a main
+```
+
+**Reglas del flujo**
+
+1. Un ticket a la vez. Nada de «hazme todo el sistema».
+2. Hermes trabaja en `feature/CF-05-catalogo`; nunca en `main`.
+3. Antes de pedir revisión, Hermes corre `npm test` y `npm run build` y pega el resultado.
+4. El líder revisa el diff **y** prueba en el navegador.
+5. Solo el líder mueve el ticket a «Done». Si no cumple, vuelve a «In progress» con un
+   comentario que dice **qué falta y por qué**, no solo «está mal».
+
+## 2. Sprints
+
+### Sprint 1 — «Que se pueda reservar» (día 3)
+
+| Ticket | Historia | Puntos |
+|---|---|---|
+| CF-05 | Catálogo de servicios | 2 |
+| CF-06 | Disponibilidad por día | 3 |
+| CF-07 | Reservar sin traslapes | 5 |
+| CF-08 | Código + confirmación WhatsApp | 2 |
+
+**Meta del sprint:** una persona ajena reserva una cita desde su celular sin ayuda.
+
+### Sprint 2 — «Que la dueña la use» (día 4)
+
+| Ticket | Historia | Puntos |
+|---|---|---|
+| CF-09 | Agenda del día | 3 |
+| CF-10 | Cambiar estado / cancelar | 2 |
+| CF-11 | Bloquear horarios | 3 |
+| CF-12 | Reporte del día | 2 |
+
+**Meta del sprint:** Aurora ve su día, cancela una cita y bloquea su comida.
+
+## 3. Ramas y commits
+
+```
+main
+├── feature/CF-05-catalogo
+├── feature/CF-06-disponibilidad
+└── fix/CF-14-traslape-90min
+```
+
+Commits: `feat(citas): impedir traslape en servidor` · `fix(agenda): mostrar citas canceladas`.
+
+## 4. Prompts para Hermes
+
+Los prompts completos están en `prompts/hermes.md`. Regla de oro: **cada prompt cita el
+ticket y sus criterios**, y termina pidiendo evidencia (prueba, captura o salida de
+comandos). Así la IA no «opina»: demuestra.
+
+## 5. Cambios solicitados por el cliente (human in the loop)
+
+| ID | Día | Quién pidió | Qué pidió | Decisión | Resultado |
+|---|---|---|---|---|---|
+| CR-01 | 3 | Aurora | «Los domingos no abro, que no se pueda agendar» | Entra al Sprint 1 (es regla, no adorno) | CF-06 ajustado y probado |
+| CR-02 | 4 | Aurora | «Que el botón de WhatsApp ya lleve el mensaje escrito» | Entra al Sprint 2 | CF-08 ampliado |
+| CR-03 | 4 | Aurora | «Que me avise por correo cuando alguien reserve» | **Rechazado del MVP**: depende de correo y no hay tiempo; al backlog | Anotado como CF-19 |
+| CR-04 | 5 | Líder | «El reporte debe contar no asistió» | Aceptado como corrección | Bug B-02 corregido |
+
+> Esta tabla es la prueba central de la asignatura: el cliente decide, la IA ejecuta y
+> el equipo documenta el porqué.
+
+## 6. Bitácora
+
+| Día | Ticket | Prompt (resumen) | Qué entregó Hermes | Revisión | Resultado |
+|---|---|---|---|---|---|
+| 3 | CF-05 | «Implementa el catálogo según US-01…» | | | |
+| 3 | CF-06 | «Calcula disponibilidad según reglas 1–5…» | | | |
+| 3 | CF-07 | «Reserva con transacción y 409…» | | | |
+| 4 | CF-09 | «Panel del día según US-05…» | | | |
+| 5 | CF-14 | «Corrige B-01: traslape de 90 con 30…» | | | |
+
+## 7. Registro de incidentes
+
+| Fecha | Qué pasó | Cómo se resolvió | Aprendizaje |
+|---|---|---|---|
+| | | | |
+
+## 8. Métricas del sprint
+
+- Tickets planeados vs. terminados.
+- Puntos comprometidos vs. completados.
+- Bug encontrados en revisión (bueno: significa que la revisión sirve).
+- Veces que hubo que repetir un prompt (mide qué tan claro fue el ticket).

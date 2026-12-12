@@ -1,0 +1,230 @@
+# 02 · Diseño
+
+> Fase 2. Traduce el análisis en decisiones técnicas antes de codificar. Cada decisión
+> importante queda como ADR (registro corto de decisión).
+
+---
+
+## 1. Arquitectura
+
+```
+┌──────────────────────────────┐
+│  Navegador (celular/escritorio)│
+│  React + Vite + Tailwind      │
+└──────────────┬───────────────┘
+               │ fetch /api/*
+┌──────────────▼───────────────┐
+│  Express (Node 26)            │
+│  ├─ validación con zod        │
+│  ├─ reglas de negocio         │
+│  └─ capa de datos             │
+└──────────────┬───────────────┘
+               │ node:sqlite (sin dependencias nativas)
+┌──────────────▼───────────────┐
+│  citafacil.db                 │
+│  servicios · citas · bloqueos │
+│  ajustes                      │
+└──────────────────────────────┘
+```
+
+Un solo repositorio y **un solo servicio en producción**: Express sirve la API y el
+sitio ya compilado (`dist/`). Menos piezas, menos fallas el día de la demo.
+
+## 2. Stack y por qué
+
+| Pieza | Elección | Motivo |
+|---|---|---|
+| Frontend | React 19 + Vite + TypeScript | Ya lo dominamos; arranque rápido |
+| Estilos | Tailwind con tokens | Consistencia y velocidad |
+| Backend | Express 5 | Simple, conocido, sin magia |
+| Base de datos | SQLite vía `node:sqlite` | Incluido en Node 26, sin compilar nada en Windows |
+| Validación | zod | Un solo esquema para formulario y API |
+| Pruebas | `node:test` + `supertest` | Sin framework extra |
+
+## 3. Modelo de datos
+
+```sql
+servicios(
+  id INTEGER PK,
+  slug TEXT UNIQUE,
+  nombre TEXT,
+  duracion_min INTEGER,   -- 30, 45, 60, 90
+  precio INTEGER,         -- pesos, entero
+  activo INTEGER DEFAULT 1,
+  orden INTEGER DEFAULT 0
+)
+
+citas(
+  id INTEGER PK,
+  codigo TEXT UNIQUE,     -- 6 caracteres, sin ambiguos (sin O/0, I/1)
+  servicio_id INTEGER FK,
+  fecha TEXT,             -- YYYY-MM-DD (hora local del salón)
+  hora TEXT,              -- HH:MM inicio
+  duracion_min INTEGER,   -- copia del servicio al momento de reservar
+  cliente_nombre TEXT,
+  cliente_telefono TEXT,  -- 10 dígitos
+  notas TEXT,
+  estado TEXT,            -- pendiente | confirmada | atendida | cancelada | no_asistio
+  creada_en TEXT          -- ISO 8601
+)
+
+bloqueos(
+  id INTEGER PK,
+  fecha TEXT,
+  hora_inicio TEXT,
+  hora_fin TEXT,
+  motivo TEXT
+)
+
+ajustes(
+  clave TEXT PK,
+  valor TEXT
+)
+```
+
+**Por qué se copia `duracion_min` en la cita:** si mañana el tinte dura 100 min, las
+citas viejas no deben cambiar de tamaño ni encimarse retroactivamente.
+
+**Zona horaria:** todo se guarda como hora local del salón (`America/Mazatlan`), sin
+UTC. El negocio es de una sola ciudad y evita el error clásico de “la cita salió a las
+4 a.m.”.
+
+## 4. Reglas de negocio (van en el servidor)
+
+1. **Horario:** lunes a sábado, 09:00–19:00. Domingo cerrado.
+2. **Rejilla:** las citas empiezan en múltiplos de 30 min.
+3. **Cabe completa:** `hora + duración ≤ 19:00`.
+4. **Sin traslape:** dos intervalos `[inicio, fin)` no pueden compartirse, ni con citas
+   activas (`pendiente`, `confirmada`, `atendida`) ni con bloqueos.
+5. **Anticipación:** mínimo 2 horas; máximo 30 días.
+6. **Estados:** `cancelada` y `no_asistio` liberan el horario.
+7. **Teléfono:** exactamente 10 dígitos.
+8. **Código:** único, 6 caracteres de un alfabeto sin caracteres confundibles.
+
+## 5. Contrato de API
+
+| Método | Ruta | Público | Qué hace |
+|---|---|---|---|
+| GET | `/api/servicios` | Sí | Lista servicios activos |
+| GET | `/api/disponibilidad?fecha=YYYY-MM-DD&servicio_id=N` | Sí | Horas libres |
+| POST | `/api/citas` | Sí | Crea cita; 409 si el horario se ocupó |
+| GET | `/api/citas/:codigo` | Sí | Consulta por código |
+| POST | `/api/citas/:codigo/cancelar` | Sí | Cancela |
+| GET | `/api/admin/citas?fecha=` | No | Agenda del día |
+| PATCH | `/api/admin/citas/:id` | No | Cambia estado |
+| POST | `/api/admin/bloqueos` | No | Crea bloqueo |
+| DELETE | `/api/admin/bloqueos/:id` | No | Borra bloqueo |
+| GET | `/api/admin/reporte?fecha=` | No | Resumen del día |
+
+**Errores:** siempre `{ "error": "mensaje en español", "codigo": "MAQUINA_LEGIBLE" }`.
+El 409 por horario ocupado es un caso **esperado**, no una excepción.
+
+**Administración:** cabecera `X-Admin-Token` comparada con `ADMIN_TOKEN` del `.env`.
+Es suficiente para el alcance; se anota como deuda técnica en ADR-004.
+
+## 6. Wireframes
+
+### 6.1 Inicio (público, móvil)
+
+```
+┌────────────────────────────┐
+│  Aurora  ·  CitaFácil      │
+├────────────────────────────┤
+│  Tu belleza, a tu hora.    │
+│  Reserva en menos de un    │
+│  minuto.                   │
+│  [ Reservar ahora ]        │
+├────────────────────────────┤
+│  Servicios                 │
+│  ┌──────────────────────┐  │
+│  │ Corte        30 min  │  │
+│  │ $250      [Elegir]   │  │
+│  └──────────────────────┘  │
+│  ┌──────────────────────┐  │
+│  │ Tinte        90 min  │  │
+│  └──────────────────────┘  │
+└────────────────────────────┘
+```
+
+### 6.2 Reserva (3 pasos en una pantalla)
+
+```
+Servicio: Tinte (90 min)
+Fecha:    [ 2026-12-15 ▾ ]
+Horas:    09:00  09:30  [10:00]  11:30 …
+          12:00  12:30  13:00   15:00
+Nombre:   [________________]
+Teléfono: [________________]
+[x] Acepto el aviso de privacidad
+[ Confirmar cita ]
+```
+
+### 6.3 Confirmación
+
+```
+        ✓ Cita confirmada
+   Tinte · mar 15 dic · 10:00
+   Código: K7M2QX
+   [ Enviar por WhatsApp ]
+   [ Consultar o cancelar ]
+```
+
+### 6.4 Panel de la dueña
+
+```
+Hoy · viernes 11 de diciembre        [+ Bloquear]
+12 citas · 9 atendidas · $2,850 estimado
+┌──────┬──────────────┬──────────┬─────────┐
+│ Hora │ Clienta      │ Servicio │ Estado  │
+├──────┼──────────────┼──────────┼─────────┤
+│ 09:00│ Ana Ruiz     │ Corte    │ ✓       │
+│ 10:00│ Lupita S.    │ Tinte    │ ●       │
+│ 11:30│ —            │ —        │ libre   │
+└──────┴──────────────┴──────────┴─────────┘
+```
+
+## 7. Sistema visual
+
+| Token | Valor | Uso |
+|---|---|---|
+| `arena` | `#F7F1E8` | Fondo |
+| `tinta` | `#2E2A26` | Texto |
+| `terracota` | `#B4553C` | Acciones |
+| `verde` | `#2F6B5F` | Confirmaciones |
+| `arena-2` | `#EDE2D3` | Bloques alternos |
+
+Tipografías: **Fraunces** (títulos) y **Inter** (texto). Contraste AA comprobado.
+
+## 8. Decisiones (ADR)
+
+### ADR-001 · Un solo servicio en producción
+**Contexto:** hay que desplegar en una semana y demostrar en vivo.
+**Decisión:** Express sirve la API y el `dist/` compilado.
+**Consecuencia:** una URL, un despliegue, cero problemas de CORS. Si crece, se separa.
+
+### ADR-002 · SQLite en lugar de PostgreSQL
+**Contexto:** el negocio es de una sola sucursal y una sola persona.
+**Decisión:** archivo `.db` con `node:sqlite`.
+**Consecuencia:** cero instalación; respaldo = copiar un archivo. No sirve para varias
+instancias, pero no es el caso.
+
+### ADR-003 · Validar traslapes en el servidor
+**Contexto:** dos pestañas pueden reservar la misma hora.
+**Decisión:** la comprobación se hace dentro de una transacción en el servidor.
+**Consecuencia:** la interfaz puede equivocarse; la base no.
+
+### ADR-004 · Token simple para administración
+**Contexto:** una sola administradora; no hay requisito de cuentas.
+**Decisión:** `X-Admin-Token` en `.env`.
+**Consecuencia:** suficiente para el ejercicio; **deuda técnica** anotada: si hubiera
+varias empleadas, se pasa a usuarios con sesión.
+
+## 9. Definition of Done
+
+Un ticket está terminado cuando:
+
+- [ ] Cumple todos sus criterios de aceptación.
+- [ ] Tiene pruebas automáticas de su regla principal.
+- [ ] `npm test` y `npm run build` pasan sin errores.
+- [ ] El líder técnico revisó el diff y dejó comentario en Linear.
+- [ ] El cliente lo probó y lo aceptó (o pidió cambio y se registró).

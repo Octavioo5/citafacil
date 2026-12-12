@@ -1,0 +1,20 @@
+ID,Title,Description,Priority,Estimate,Labels,Status
+CF-01,Entrevista y requisitos,"Entrevista con la dueña; documentar respuestas, dolores y prioridades. Criterios: notas con fecha y 10 preguntas; al menos 8 requisitos; dolor principal textual; en docs/01-ANALISIS.md.",Urgent,1,analisis,Backlog
+CF-02,Congelar alcance del MVP,"Definir dentro/fuera del MVP y aprobarlo con el cliente. Criterios: listas dentro/fuera; historias con prioridad y criterios verificables; aprobación del cliente.",High,1,analisis,Backlog
+CF-03,Modelo de datos y contrato de API,"Definir tablas, reglas y endpoints. Criterios: tablas servicios/citas/bloqueos/ajustes; 8 reglas numeradas; tabla de endpoints y errores; ADRs.",High,2,diseno,Backlog
+CF-04,Wireframes y sistema visual,"Bocetos de inicio, reserva, confirmación y panel. Criterios: 4 pantallas; versión 360 px; tokens con contraste AA.",Medium,2,diseno,Backlog
+CF-05,Catálogo de servicios,"Mostrar servicios activos con duración y precio. Criterios: GET /api/servicios solo activos y ordenados; portada con 5 servicios; una columna en 360 px; desactivado no aparece.",High,2,desarrollo,Backlog
+CF-06,Disponibilidad por día,"Calcular horas libres por servicio y fecha. Criterios: rejilla 30 min Lun-Sáb 9-19; cabe completa antes del cierre; excluye citas activas y bloqueos; domingo Cerrado; mínimo 2 h de anticipación.",Urgent,3,desarrollo,Backlog
+CF-07,Reservar sin traslapes,"Registrar cita validando en servidor. Criterios: nombre 2-60, teléfono 10 dígitos, aviso; rechaza traslapes por intervalos; 409 HORARIO_OCUPADO con alternas; código único de 6; transacción.",Urgent,5,desarrollo,Backlog
+CF-08,Código de cita y WhatsApp,"Consultar/cancelar con código y mensaje de confirmación. Criterios: GET /api/citas/:codigo; cancelar libera horario; 404 sin datos ajenos; enlace wa.me con datos.",Medium,2,desarrollo,Backlog
+CF-09,Agenda del día (panel),"Panel de la dueña con citas del día. Criterios: exige X-Admin-Token (401 sin él); orden por hora con datos; total e ingreso estimado; navegación de días.",High,3,desarrollo,Backlog
+CF-10,Cambiar estado y cancelar,"Actualizar estado desde el panel. Criterios: 5 estados; cancelar libera horario; cancelada no pasa a atendida.",High,2,desarrollo,Backlog
+CF-11,Bloquear horarios,"Bloquear rangos y días. Criterios: crear/borrar bloqueo; no se ofrece y evita traslapes; visible con motivo.",Medium,3,desarrollo,Backlog
+CF-12,Reporte del día,"Resumen diario. Criterios: totales citas/atendidas/canceladas/no asistió; ingreso solo atendidas; coincide con agenda.",Medium,2,desarrollo,Backlog
+CF-13,Plan y casos de prueba,"Documentar y automatizar CP-01 a CP-16. Criterios: 16 automáticos en verde; matriz historia-caso; 4 manuales firmados.",High,2,pruebas,Backlog
+CF-14,Corrección de bugs,"Corregir B-01, B-02 y B-03 con regresión. Criterios: prueba que falla antes y pasa después; CP-07 sigue verde; causa y prevención documentadas.",Urgent,3,pruebas,Backlog
+CF-15,Despliegue y datos iniciales,"Publicar y cargar datos reales. Criterios: URL HTTPS; build y start en producción; 5 servicios y horario; panel protegido y probado.",High,3,implementacion,Backlog
+CF-16,Manual capacitación y acta,"Entregar manual y capacitar. Criterios: manual de una página; capacitación de 15 min; acta firmada.",Medium,2,implementacion,Backlog
+CF-17,Demo y presentación,"Preparar demo de 8-10 min. Criterios: guion cronometrado y ensayado; capturas de respaldo; se muestran las 5 fases y el cambio rechazado.",High,2,implementacion,Backlog
+CF-18,CR-01 domingos cerrados,"El cliente pide no agendar en domingo. Criterios: disponibilidad responde Cerrado; POST rechaza DIA_CERRADO; CP-09 en verde.",High,1,cambio,Backlog
+CF-19,CR-03 aviso por correo (no se hace),"Pedido rechazado del MVP por tiempo y dependencia externa. Criterios: documentado con motivo; no se implementa.",Low,3,cambio,Backlog
