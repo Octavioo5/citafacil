@@ -1,0 +1,56 @@
+import express from 'express'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import './db.ts'
+
+try {
+  process.loadEnvFile()
+} catch {
+  // .env es opcional en desarrollo
+}
+
+const app = express()
+app.use(express.json({ limit: '100kb' }))
+
+app.get('/api/salud', (_req, res) => {
+  res.json({ ok: true, servicio: 'CitaFácil', version: '0.1.0' })
+})
+
+// Las rutas de negocio se agregan aquí por ticket (CF-05 en adelante).
+
+const here = dirname(fileURLToPath(import.meta.url))
+const distDir = join(here, '..', 'dist')
+
+if (existsSync(distDir)) {
+  app.use(express.static(distDir))
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) {
+      next()
+      return
+    }
+    res.sendFile(join(distDir, 'index.html'))
+  })
+}
+
+app.use((_req, res) => {
+  res.status(404).json({ error: 'No encontrado', codigo: 'NO_ENCONTRADO' })
+})
+
+app.use(
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    console.error(err)
+    res.status(500).json({ error: 'Error interno', codigo: 'ERROR_INTERNO' })
+  },
+)
+
+const port = Number(process.env.PORT ?? 3001)
+
+app.listen(port, () => {
+  console.log(`CitaFácil escuchando en http://localhost:${port}`)
+})

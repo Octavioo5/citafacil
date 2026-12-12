@@ -26,6 +26,16 @@ Si un requisito no está escrito ahí, **pregunta**; no lo inventes.
 6. Comenta en Linear: qué hiciste, qué probaste, archivos tocados, dudas.
 7. **Nunca hagas merge a `main`.** La revisión y el merge los hace una persona.
 
+## El esqueleto ya existe
+
+- `server/index.ts` arranca Express y sirve `dist/`; agrega ahí las rutas nuevas.
+- `server/db.ts` abre `server/data/citafacil.db` con `server/schema.sql`.
+- `server/auth.ts` exporta el middleware `requiereAdmin` (`X-Admin-Token`).
+- `src/` tiene React + Vite + Tailwind con los tokens del diseño.
+- `npm run seed` carga 5 servicios y los ajustes del salón.
+- `npm test` corre `tests/*.test.ts` con `tsx --test`.
+- **No rehagas el esqueleto** ni cambies de stack.
+
 ## Reglas técnicas
 
 - Stack: React + Vite + TypeScript, Express + `node:sqlite`, zod. No cambies de stack.

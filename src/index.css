@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-arena: #f7f1e8;
+  --color-arena-2: #ede2d3;
+  --color-tinta: #2e2a26;
+  --color-terracota: #b4553c;
+  --color-verde: #2f6b5f;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--color-arena);
+  color: var(--color-tinta);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
