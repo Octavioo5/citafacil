@@ -63,7 +63,8 @@ npm run build      # compila el sitio a dist/
 
 ## Estado
 
-- [x] Día 1 — Instalación de Hermes, tablero en Linear, análisis
+- [x] Día 1 — Hermes instalado y con modelo; Linear conectado; 19 tareas creadas por el agente
+- [ ] Día 1 — Entrevista y aprobación de historias
 - [ ] Día 2 — Diseño
 - [ ] Día 3 — Sprint 1
 - [ ] Día 4 — Sprint 2

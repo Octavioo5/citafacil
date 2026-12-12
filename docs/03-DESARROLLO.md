@@ -83,6 +83,7 @@ comandos). Así la IA no «opina»: demuestra.
 
 | Día | Ticket | Prompt (resumen) | Qué entregó Hermes | Revisión | Resultado |
 |---|---|---|---|---|---|
+| 1 | — | «Crea el proyecto y las 19 issues desde `backlog/BACKLOG.md`» | Proyecto **CitaFácil** y 19 issues con prioridad, estimación, etiquetas y criterios | Verificado en Linear: `Scope 19`, `Completed 0` | Aceptado |
 | 3 | CF-05 | «Implementa el catálogo según US-01…» | | | |
 | 3 | CF-06 | «Calcula disponibilidad según reglas 1–5…» | | | |
 | 3 | CF-07 | «Reserva con transacción y 409…» | | | |
@@ -93,7 +94,8 @@ comandos). Así la IA no «opina»: demuestra.
 
 | Fecha | Qué pasó | Cómo se resolvió | Aprendizaje |
 |---|---|---|---|
-| | | | |
+| 2026-12-11 | El modelo `gemini-2.5-flash` que eligió el asistente ya no existe para cuentas nuevas (`HTTP 404 NOT_FOUND`) | Se cambió a `gemini-3.5-flash` con `hermes config set model` y se probó con `hermes -z` | No confiar en el modelo por defecto del instalador: probarlo antes de trabajar |
+| 2026-12-11 | Linear aparecía `not connected` aunque la app ya estaba autorizada en el navegador | Se repitió `hermes connectors connect linear` y se completó el flujo hasta la confirmación en la terminal | El OAuth termina cuando la terminal lo confirma, no cuando el navegador dice «listo» |
 
 ## 8. Métricas del sprint
 
