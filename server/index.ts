@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import './db.ts'
 import { serviciosRouter } from './servicios.ts'
 import { disponibilidadRouter } from './disponibilidad.ts'
+import { citasRouter } from './citas.ts'
 
 try {
   process.loadEnvFile()
@@ -21,6 +22,7 @@ app.get('/api/salud', (_req, res) => {
 
 app.use('/api', serviciosRouter)
 app.use('/api', disponibilidadRouter)
+app.use('/api', citasRouter)
 
 const here = dirname(fileURLToPath(import.meta.url))
 const distDir = join(here, '..', 'dist')

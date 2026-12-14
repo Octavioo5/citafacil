@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react'
-import Catalogo, { type Servicio } from './components/Catalogo'
+import { useEffect, useRef, useState } from 'react'
+import Catalogo from './components/Catalogo'
+import Reserva from './components/Reserva'
+import { getServicios, type Servicio } from './lib/api'
 
 export default function App() {
   const [servicios, setServicios] = useState<Servicio[]>([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(false)
+  const [servicioElegido, setServicioElegido] = useState<Servicio | null>(null)
+
+  const refReserva = useRef<HTMLElement>(null)
 
   useEffect(() => {
     let vigente = true
 
-    fetch('/api/servicios')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json() as Promise<Servicio[]>
-      })
+    getServicios()
       .then((data) => {
         if (!vigente) return
         setServicios(data)
@@ -30,6 +31,15 @@ export default function App() {
       vigente = false
     }
   }, [])
+
+  function elegirServicio(servicio: Servicio) {
+    setServicioElegido(servicio)
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    refReserva.current?.scrollIntoView({
+      behavior: reducir ? 'auto' : 'smooth',
+      block: 'start',
+    })
+  }
 
   return (
     <div className="min-h-screen bg-arena text-tinta">
@@ -61,8 +71,31 @@ export default function App() {
             </p>
           )}
 
-          {!cargando && !error && <Catalogo servicios={servicios} />}
+          {!cargando && !error && (
+            <Catalogo
+              servicios={servicios}
+              seleccionadoId={servicioElegido?.id ?? null}
+              onElegir={elegirServicio}
+            />
+          )}
         </div>
+
+        <section
+          id="reserva"
+          ref={refReserva}
+          className="mt-16 scroll-mt-6"
+          aria-labelledby="titulo-reserva"
+        >
+          <h2
+            id="titulo-reserva"
+            className="font-display text-2xl font-semibold text-tinta"
+          >
+            Reserva tu cita
+          </h2>
+          <div className="mt-6">
+            <Reserva servicio={servicioElegido} />
+          </div>
+        </section>
       </main>
     </div>
   )
