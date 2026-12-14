@@ -84,7 +84,7 @@ comandos). Así la IA no «opina»: demuestra.
 | Día | Ticket | Prompt (resumen) | Qué entregó Hermes | Revisión | Resultado |
 |---|---|---|---|---|---|
 | 1 | — | «Crea el proyecto y las 19 issues desde `backlog/BACKLOG.md`» | Proyecto **CitaFácil** y 19 issues con prioridad, estimación, etiquetas y criterios | Verificado en Linear: `Scope 19`, `Completed 0` | Aceptado |
-| 3 | CF-05 | «Implementa el catálogo según US-01…» | Router `GET /api/servicios` (solo `activo = 1`, `ORDER BY orden`), `Catalogo.tsx` mobile-first y montaje en `server/index.ts`. El cupo de IA se agotó a mitad del ticket, así que el equipo cerró `App.tsx` y la prueba de integración, y alineó el catálogo con el wireframe | `npm test` 2/2, `typecheck` y `build` limpios, API y portada 200 por HTTP con los 5 servicios y captura en `evidencias/e13-catalogo.png`; falta la revisión del líder con `plantillas/revision-codigo.md` | Entregado en `feature/CF-05-catalogo`, sin merge |
+| 3 | CF-05 | «Implementa el catálogo según US-01…» | Router `GET /api/servicios` (solo `activo = 1`, `ORDER BY orden`), `Catalogo.tsx` mobile-first y montaje en `server/index.ts`. El cupo de IA se agotó a mitad del ticket, así que el equipo cerró `App.tsx` y la prueba de integración, y alineó el catálogo con el wireframe | `npm test` 2/2, `typecheck` y `build` limpios, API y portada 200 por HTTP con los 5 servicios y captura en `evidencias/e13-catalogo.png` | Revisado y aprobado por el líder; merge `4a8295e` a master |
 | 3 | CF-06 | «Calcula disponibilidad según reglas 1–5…» | | | |
 | 3 | CF-07 | «Reserva con transacción y 409…» | | | |
 | 4 | CF-09 | «Panel del día según US-05…» | | | |

@@ -72,6 +72,91 @@ Si algo del ticket es ambiguo, pregúntame antes de decidir.
 
 ---
 
+## 2.1 · CF-06 con cupo escaso: «escribe, no explores»
+
+> Con 20 peticiones por modelo y día, el agente no puede gastar 25 leyendo archivos.
+> Este prompt le da las rutas, las reglas y las pruebas: solo tiene que escribir.
+
+```
+Trabaja el ticket CF-06 de Linear ("Disponibilidad por día").
+Ya estás en la rama feature/CF-06-disponibilidad. No la cambies ni hagas merge.
+
+Prohibido explorar: no leas docs, no abras archivos para "entender el proyecto",
+no busques en el historial. Todo lo que necesitas está en este mensaje.
+Escribe el código ya.
+
+Archivo 1 — server/disponibilidad.ts
+
+Router de Express llamado `disponibilidadRouter` con:
+GET /disponibilidad?fecha=YYYY-MM-DD&servicio_id=N
+
+Validación (usa zod, ya está instalado):
+- fecha con formato YYYY-MM-DD y fecha real; servicio_id entero positivo.
+- Si no valida: 400 { error: 'Fecha o servicio inválido', codigo: 'DATOS_INVALIDOS' }.
+- Servicio inexistente o con activo = 0: 404
+  { error: 'Servicio no encontrado', codigo: 'SERVICIO_NO_ENCONTRADO' }.
+
+Respuesta 200:
+{ fecha, servicio_id, duracion_min, cerrado, motivo, horas: ['09:00', ...] }
+- motivo va null cuando cerrado es false.
+- horas siempre ordenadas de menor a mayor.
+
+Reglas (rejilla de 30 min, lunes a sábado 09:00–19:00):
+1. Domingo: cerrado = true, motivo = 'Domingo cerrado', horas = [].
+2. Día bloqueado: si hay un bloqueo de esa fecha que cubra todo el horario
+   (hora_inicio <= '09:00' y hora_fin >= '19:00'), cerrado = true,
+   motivo = el motivo del bloqueo o 'Día bloqueado', horas = [].
+3. Fecha pasada o a más de 30 días de hoy: cerrado = true,
+   motivo = 'Fuera del plazo de reserva', horas = []. (Hoy sí se permite.)
+4. Horas candidatas: 09:00, 09:30 … 18:30; solo si hora + duracion_min <= 19:00.
+5. Si la fecha es hoy, descarta las horas anteriores a ahora + 2 horas.
+6. Descarta candidatas que se traslapen con citas activas de esa fecha
+   (estado pendiente, confirmada o atendida) o con cualquier bloqueo de esa fecha.
+   Dos intervalos [inicio, fin) se traslapan si inicio < fin_otro && fin > inicio_otro;
+   que una cita termine justo a la hora de inicio de otra NO es traslape.
+7. cancelada y no_asistio NO ocupan horario.
+
+Usa la base con `import { db } from './db.ts'` (tablas servicios, citas, bloqueos).
+Trabaja con fechas y horas locales, sin dependencias nuevas y sin console.log.
+
+Archivo 2 — server/index.ts
+
+Solo agrega el import y el montaje; no cambies nada más:
+  import { disponibilidadRouter } from './disponibilidad.ts'
+  app.use('/api', disponibilidadRouter)
+(colócalo justo después de app.use('/api', serviciosRouter)).
+
+Archivo 3 — tests/disponibilidad.test.ts
+
+Copia el patrón de tests/servicios.test.ts (NODE_ENV='test' y await import).
+Pruebas:
+a) Un domingo dentro de los próximos 30 días → cerrado true y horas vacías.
+b) Un día hábil libre, servicio de 30 min → incluye '09:00' y '18:30'.
+c) Un día hábil libre, servicio de 90 min → incluye '09:00' y '17:30',
+   y NO incluye '18:00'.
+d) Cita activa 10:00–10:30 (servicio 30 min) → NO incluye '10:00';
+   sí incluye '09:30' y '10:30'.
+e) Esa misma cita en estado cancelada → sí incluye '10:00'.
+f) Bloqueo 12:00–13:00 (servicio 30 min) → NO incluye '12:00' ni '12:30';
+   sí incluye '13:00'.
+g) Bloqueo de día completo 09:00–19:00 → cerrado true.
+h) Hoy: todas las horas devueltas son >= ahora + 2 horas (si hoy es domingo
+   o ya pasan las 17:00, marca la prueba como skip).
+i) Servicio inexistente → 404. Fecha con formato incorrecto → 400.
+
+Para que no dependan del día en que se ejecutan, calcula las fechas dentro de la
+prueba con un helper de fecha local y usa una fecha distinta por caso (offsets +1…+8).
+Antes y después de cada prueba borra solo las citas y bloqueos de esa fecha
+(es la base de desarrollo). No borres servicios ni la base completa.
+
+Al terminar:
+1. Corre `npm.cmd test` y `npm.cmd run build`; pega la salida.
+2. Comenta en Linear CF-06: qué hiciste, qué probaste, archivos tocados y dudas.
+3. NO hagas merge a main.
+```
+
+---
+
 ## 3 · Corregir según la revisión
 
 ```
