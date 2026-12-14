@@ -31,8 +31,8 @@
 
 ## Día 3 · Sprint 1 (que se pueda reservar)
 
-- [ ] CF-05 Catálogo (prompt 2 con el ticket)
-- [ ] CF-06 Disponibilidad
+- [x] CF-05 Catálogo (prompt 2 con el ticket)
+- [x] CF-06 Disponibilidad
 - [ ] CF-07 Reservar (el más importante)
 - [ ] CF-08 Código + WhatsApp
 - [ ] CR-01 del cliente: domingos cerrados (CF-18)

@@ -157,6 +157,97 @@ Al terminar:
 
 ---
 
+## 2.2 · CF-07 parte A: reservar en el servidor
+
+> Ticket grande (5 puntos). Se parte en dos: primero la API con sus pruebas, luego la
+> pantalla. Así el cupo alcanza y la revisión es más fácil.
+
+```
+Trabaja el ticket CF-07 de Linear ("Reservar sin traslapes"), SOLO el servidor.
+Ya estás en la rama feature/CF-07-reserva. No la cambies ni hagas merge.
+
+Prohibido explorar: no leas docs ni abras archivos de más. Todo está aquí.
+
+Archivo 1 — server/disponibilidad.ts (refactor mínimo)
+
+Extrae el cálculo del handler a una función exportada, sin cambiar el comportamiento:
+  export function calcularHoras(
+    servicio: { id: number; duracion_min: number },
+    fecha: string,
+  ): { cerrado: boolean; motivo: string | null; horas: string[] }
+El GET /disponibilidad debe usarla. La respuesta JSON no cambia.
+
+Archivo 2 — server/citas.ts
+
+Router `citasRouter` con POST /citas.
+
+Cuerpo JSON esperado:
+{ servicio_id, fecha, hora, cliente_nombre, cliente_telefono, notas?, acepta_aviso }
+- servicio_id entero positivo y servicio existente con activo = 1; si no:
+  404 { error: 'Servicio no encontrado', codigo: 'SERVICIO_NO_ENCONTRADO' }.
+- fecha YYYY-MM-DD real; hora HH:MM en la rejilla (múltiplo de 30 entre 09:00 y 18:30).
+- cliente_nombre: trim, entre 2 y 60 caracteres.
+- cliente_telefono: exactamente 10 dígitos (quita espacios y guiones antes de validar).
+- acepta_aviso debe ser true.
+- notas opcional, máximo 200 caracteres.
+- Cualquier fallo de esos: 400 { error: '<mensaje claro en español>', codigo: 'DATOS_INVALIDOS' }.
+
+Reglas de horario:
+- Si el día está cerrado, es pasado o está fuera de los 30 días, o la hora no está en la
+  rejilla o no cabe antes de las 19:00:
+  400 { error: 'Ese horario no está disponible', codigo: 'HORARIO_INVALIDO' }.
+- Calcula las horas con calcularHoras. Si la hora pedida no está entre ellas (cita o
+  bloqueo), responde:
+  409 { error: 'Ese horario ya no está disponible', codigo: 'HORARIO_OCUPADO',
+        horas_alternas: [hasta 3 horas, las más cercanas posteriores a la pedida;
+        si no hay posteriores, las primeras libres] }.
+
+Transacción (obligatoria):
+- BEGIN IMMEDIATE; vuelve a comprobar traslape por intervalo [inicio, fin) contra citas
+  activas (pendiente, confirmada, atendida) y contra bloqueos de esa fecha.
+- Si se ocupó: ROLLBACK y 409 como arriba.
+- Si no: INSERT y COMMIT.
+
+Código de la cita:
+- 6 caracteres del alfabeto 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' (sin 0, O, 1, I).
+- Único: si choca, reintenta hasta 5 veces; si no lo logra, 500.
+- creada_en con fecha local de Culiacán en formato 'YYYY-MM-DD HH:MM:SS'
+  (Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mazatlan', ... })).
+
+Respuesta 201:
+{ codigo, fecha, hora, duracion_min, estado: 'pendiente',
+  servicio: { id, nombre, precio } }
+
+Archivo 3 — server/index.ts
+
+Solo agrega el import y el montaje después del router de disponibilidad:
+  import { citasRouter } from './citas.ts'
+  app.use('/api', citasRouter)
+
+Archivo 4 — tests/citas.test.ts
+
+Copia el patrón de tests/disponibilidad.test.ts. Usa fechas con offsets +10 a +16
+para no chocar con las otras pruebas y limpia solo las citas de esas fechas.
+Casos:
+1. Reserva válida → 201, código que cumple /^[A-HJ-NP-Z2-9]{6}$/, estado pendiente;
+   después GET /api/disponibilidad ya no incluye esa hora.
+2. Cita de 10:00 (30 min) y se intenta 09:30 con servicio de 30 min → 409
+   HORARIO_OCUPADO con horas_alternas no vacías.
+3. Misma hora exacta (10:00) → 409.
+4. Nombre de 1 carácter → 400; teléfono de 9 dígitos → 400; sin acepta_aviso → 400.
+5. Hora fuera de rejilla (10:15) → 400 HORARIO_INVALIDO.
+6. Domingo → 400 HORARIO_INVALIDO.
+7. Una cita cancelada en esa hora no bloquea → 201.
+8. Servicio de 90 min a las 18:00 → 400 HORARIO_INVALIDO (no cabe).
+
+Al terminar:
+1. Corre `npm.cmd test` y `npm.cmd run build`; pega la salida.
+2. Comenta en Linear CF-07 qué hiciste, qué probaste y qué archivos tocaste.
+3. NO hagas merge a main. La pantalla va en un segundo prompt.
+```
+
+---
+
 ## 3 · Corregir según la revisión
 
 ```

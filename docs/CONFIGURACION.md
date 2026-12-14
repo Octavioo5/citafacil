@@ -170,6 +170,12 @@ Reglas para que rinda el cupo:
 - No pedirle explicaciones ni resúmenes extra: cada respuesta gasta una petición.
 - Si un ticket es grande, partirlo en dos.
 - Los *lite* responden más rápido y suelen tener cupo cuando los `flash` ya no.
+- **No uses los alias `-latest`** (`gemini-flash-latest`, `gemini-flash-lite-latest`):
+  se resuelven al modelo base del momento y, si ese está agotado, siguen fallando.
+  Usa el nombre concreto (`gemini-3.5-flash-lite`).
+- Los *lite* tienen además un límite de **250,000 tokens de entrada por minuto**. Un
+  turno largo puede rozarlo y devolver `429 ... retry in 48s`; se espera un minuto y
+  se repite, sin cambiar de modelo.
 
 Si aun así no alcanza:
 
