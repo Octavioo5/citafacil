@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './db.ts'
+import { serviciosRouter } from './servicios.ts'
 
 try {
   process.loadEnvFile()
@@ -10,14 +11,14 @@ try {
   // .env es opcional en desarrollo
 }
 
-const app = express()
+export const app = express()
 app.use(express.json({ limit: '100kb' }))
 
 app.get('/api/salud', (_req, res) => {
   res.json({ ok: true, servicio: 'CitaFácil', version: '0.1.0' })
 })
 
-// Las rutas de negocio se agregan aquí por ticket (CF-05 en adelante).
+app.use('/api', serviciosRouter)
 
 const here = dirname(fileURLToPath(import.meta.url))
 const distDir = join(here, '..', 'dist')
@@ -51,6 +52,8 @@ app.use(
 
 const port = Number(process.env.PORT ?? 3001)
 
-app.listen(port, () => {
-  console.log(`CitaFácil escuchando en http://localhost:${port}`)
-})
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(port, () => {
+    console.log(`CitaFácil escuchando en http://localhost:${port}`)
+  })
+}

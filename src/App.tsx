@@ -1,4 +1,36 @@
+import { useEffect, useState } from 'react'
+import Catalogo, { type Servicio } from './components/Catalogo'
+
 export default function App() {
+  const [servicios, setServicios] = useState<Servicio[]>([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    let vigente = true
+
+    fetch('/api/servicios')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json() as Promise<Servicio[]>
+      })
+      .then((data) => {
+        if (!vigente) return
+        setServicios(data)
+        setError(false)
+      })
+      .catch(() => {
+        if (vigente) setError(true)
+      })
+      .finally(() => {
+        if (vigente) setCargando(false)
+      })
+
+    return () => {
+      vigente = false
+    }
+  }, [])
+
   return (
     <div className="min-h-screen bg-arena text-tinta">
       <header className="border-b border-arena-2 px-6 py-5">
@@ -18,10 +50,18 @@ export default function App() {
           Reserva en menos de un minuto. Elige servicio, día y hora disponibles.
         </p>
 
-        <div className="mt-10 rounded-xl border border-arena-2 bg-white/60 p-6">
-          <p className="text-sm text-tinta/70">
-            Esqueleto listo. Las historias se implementan por ticket desde Linear.
-          </p>
+        <div className="mt-12" aria-live="polite">
+          {cargando && (
+            <p className="text-sm text-tinta/70">Cargando servicios…</p>
+          )}
+
+          {!cargando && error && (
+            <p className="text-sm text-terracota">
+              No pudimos cargar los servicios.
+            </p>
+          )}
+
+          {!cargando && !error && <Catalogo servicios={servicios} />}
         </div>
       </main>
     </div>

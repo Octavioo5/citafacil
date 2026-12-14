@@ -84,7 +84,7 @@ comandos). Así la IA no «opina»: demuestra.
 | Día | Ticket | Prompt (resumen) | Qué entregó Hermes | Revisión | Resultado |
 |---|---|---|---|---|---|
 | 1 | — | «Crea el proyecto y las 19 issues desde `backlog/BACKLOG.md`» | Proyecto **CitaFácil** y 19 issues con prioridad, estimación, etiquetas y criterios | Verificado en Linear: `Scope 19`, `Completed 0` | Aceptado |
-| 3 | CF-05 | «Implementa el catálogo según US-01…» | | | |
+| 3 | CF-05 | «Implementa el catálogo según US-01…» | Router `GET /api/servicios` (solo `activo = 1`, `ORDER BY orden`), `Catalogo.tsx` mobile-first y montaje en `server/index.ts`. El cupo de IA se agotó a mitad del ticket, así que el equipo cerró `App.tsx` y la prueba de integración, y alineó el catálogo con el wireframe | `npm test` 2/2, `typecheck` y `build` limpios, API y portada 200 por HTTP con los 5 servicios y captura en `evidencias/e13-catalogo.png`; falta la revisión del líder con `plantillas/revision-codigo.md` | Entregado en `feature/CF-05-catalogo`, sin merge |
 | 3 | CF-06 | «Calcula disponibilidad según reglas 1–5…» | | | |
 | 3 | CF-07 | «Reserva con transacción y 409…» | | | |
 | 4 | CF-09 | «Panel del día según US-05…» | | | |
@@ -99,6 +99,7 @@ comandos). Así la IA no «opina»: demuestra.
 | 2026-12-11 | A media tarde Google empezó a devolver `429 Too Many Requests` en `gemini-3.5-flash` y Hermes dejó de trabajar en pleno ticket | Se cambió a `gemini-3.8-flash`, que tenía cupo | El cupo gratuito de Google es **por modelo**, no por cuenta |
 | 2026-12-11 | Con `gemini-3.8-flash` el ticket CF-05 se quedó «pensando» 10 minutos y murió: `limit: 20 requests per day on Free Tier` | Se midió el límite real y se concluyó que 20 peticiones/día no sostienen un agente. Se añadió `agent.api_max_retries = 1` para que un 429 falle al instante en vez de tras 20 minutos y `scripts/elegir-modelo.ps1` para rotar modelos | Antes de elegir un modelo gratuito hay que leer su límite **por día**, no solo su calidad |
 | 2026-12-12 | Se conectó Groq (1,000 peticiones/día) y Hermes respondió `413 Request too large ... (TPM): Limit 8000` incluso con un «hola» | Se midió: el prompt de sistema + herramientas de Hermes pesa ~11,400 tokens, más que el TPM del plan gratuito. Se descartó Groq y se dejó el script con aviso y `-Forzar` | El límite de **tokens por minuto** importa tanto como el de peticiones: si el prompt base no cabe, el proveedor es inservible |
+| 2026-12-12 | A mitad de CF-05 apareció `429 ... retry in 7s`: era el límite de **5 peticiones por minuto**, no el diario | Se esperó al siguiente minuto y se reanudó con un prompt que prohíbe releer archivos; aun así el cupo se agotó, así que el equipo terminó los dos archivos que faltaban (`App.tsx` y la prueba) para no perder el avance | Un prompt que obliga a **escribir** (rutas y contenido definidos) gasta mucho menos cupo que uno que deja «explorar» |
 
 ## 8. Métricas del sprint
 
