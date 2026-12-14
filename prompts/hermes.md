@@ -246,6 +246,100 @@ Al terminar:
 3. NO hagas merge a main. La pantalla va en un segundo prompt.
 ```
 
+## 2.3 · CF-07 parte B: pantalla de reserva
+
+> La API ya está aprobada. Ahora solo interfaz. No tocar nada de `server/`.
+
+```
+Trabaja la parte B del ticket CF-07 de Linear ("Reservar sin traslapes"): la pantalla.
+Ya estás en la rama feature/CF-07-reserva. No la cambies ni hagas merge.
+PROHIBIDO tocar server/. No instales dependencias.
+
+Archivo 1 — src/lib/api.ts (nuevo)
+
+  export interface Servicio { id: number; slug: string; nombre: string; duracion_min: number; precio: number }
+  export interface Disponibilidad { fecha: string; servicio_id: number; duracion_min: number;
+    cerrado: boolean; motivo: string | null; horas: string[] }
+  export interface CitaCreada { codigo: string; fecha: string; hora: string; duracion_min: number;
+    estado: string; servicio: { id: number; nombre: string; precio: number } }
+  export class ApiError extends Error { status: number; codigo: string; horasAlternas: string[]; }
+
+  - getServicios(): Promise<Servicio[]>            → GET /api/servicios
+  - getDisponibilidad(servicioId, fecha): Promise<Disponibilidad>
+        → GET /api/disponibilidad?fecha=…&servicio_id=…
+  - crearCita(datos): Promise<CitaCreada>          → POST /api/citas
+  Si la respuesta no es ok, lanzar ApiError con status, el `error` del cuerpo como mensaje y
+  el `codigo`; si el cuerpo trae `horas_alternas`, guardarlas en `horasAlternas`.
+  Los fetch a /api son relativos (mismo origen), no uses variables de entorno.
+
+Archivo 2 — src/lib/fecha.ts (nuevo)
+
+  export function hoyMazatlan(): string                      // 'YYYY-MM-DD'
+  export function sumarDias(fecha: string, dias: number): string   // 'YYYY-MM-DD' + n días, sin usar new Date('YYYY-MM-DD')
+  export function fechaLarga(fecha: string): string
+      // '2026-12-15' → 'mar 15 dic' (Intl.DateTimeFormat('es-MX',
+      //   { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' }) sobre Date.UTC)
+  Usa Intl con timeZone 'America/Mazatlan' para hoyMazatlan, igual que server/disponibilidad.ts.
+
+Archivo 3 — src/components/Reserva.tsx (nuevo)
+
+Props: { servicio: Servicio | null }
+
+Estados: fecha (por defecto hoyMazatlan()), horas [], cargandoHoras, horaElegida,
+nombre, telefono, notas, aceptaAviso, enviando, error, conflicto (string | null),
+alternas (string[]), creada (CitaCreada | null).
+
+Comportamiento:
+- Si no hay servicio: mensaje «Elige un servicio del catálogo para empezar.».
+- Con servicio: <input type="date"> con min=hoyMazatlan() y max=sumarDias(hoy,30),
+  label visible «Fecha». Al cambiar fecha o servicio, pedir getDisponibilidad.
+- Horas: botones (no <select>) en una rejilla de 4 columnas en móvil; cada uno
+  con aria-pressed. Si cerrado, mostrar el motivo del servidor.
+  Mientras carga, «Buscando horarios…» con aria-live="polite".
+- Formulario: Nombre (min 2, max 60, required), Teléfono (inputMode="tel",
+  placeholder «10 dígitos», required), Notas (opcional, maxLength 200),
+  check «Acepto el aviso de privacidad» (required).
+  Validación en cliente solo para no enviar vacíos: nombre ≥ 2, teléfono de 10 dígitos
+  tras quitar espacios y guiones, aviso marcado y hora elegida. Mensajes en español
+  bajo cada campo.
+- Enviar: crearCita({ servicio_id, fecha, hora, cliente_nombre, cliente_telefono,
+  notas: notas.trim() || undefined, acepta_aviso }). Botón «Confirmar cita» con
+  texto «Reservando…» y disabled mientras enviando.
+- 409: mensaje «Ese horario se acaba de ocupar. Elige otra hora.» + los
+  horas_alternas como botones que seleccionan esa hora y recargan la disponibilidad.
+  Al elegir otra hora se limpia el conflicto.
+- 400: mostrar el mensaje del servidor (no inventes otro texto).
+- 201: sustituir el formulario por una tarjeta de confirmación:
+  «✓ Cita confirmada», servicio, fechaLarga(fecha) + hora, duración,
+  código en grande con font-mono y aria-label «Código de tu cita»,
+  «Llega 5 minutos antes. Guarda tu código para consultar o cancelar.»,
+  botón «Reservar otra cita» que vuelve al formulario vacío.
+  Mueve el foco al título de la tarjeta (ref + tabIndex={-1}) al confirmar.
+  NO pongas todavía el botón de WhatsApp: eso es CF-08.
+
+Archivo 4 — src/components/Catalogo.tsx (modificar)
+
+Agrega prop opcional onElegir?: (servicio: Servicio) => void y un botón «Elegir»
+por servicio. Marca el servicio seleccionado con aria-current y borde terracota.
+No cambies el resto del diseño.
+
+Archivo 5 — src/App.tsx (modificar)
+
+Estado servicioElegido. Pasa onElegir a Catalogo; al elegir, guarda el servicio y
+haz scroll suave hasta el formulario (ref con id="reserva").
+Muestra <Reserva servicio={servicioElegido} /> debajo del catálogo, en una sección
+con title «Reserva tu cita».
+
+Reglas visuales: usa solo tokens existentes (arena, arena-2, tinta, terracota, verde,
+font-display, font-sans). Nada de colores hex sueltos ni librerías nuevas.
+Todo el texto en español. Sin console.log.
+
+Al terminar:
+1. npm.cmd run typecheck y npm.cmd run build; pega la salida.
+2. Comenta en Linear CF-07 qué pantallas y archivos tocaste.
+3. NO hagas merge.
+```
+
 ---
 
 ## 3 · Corregir según la revisión

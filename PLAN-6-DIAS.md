@@ -33,7 +33,7 @@
 
 - [x] CF-05 Catálogo (prompt 2 con el ticket)
 - [x] CF-06 Disponibilidad
-- [ ] CF-07 Reservar (el más importante)
+- [ ] CF-07 Reservar (el más importante) — **API lista** (`feature/CF-07-reserva`), falta la pantalla
 - [ ] CF-08 Código + WhatsApp
 - [ ] CR-01 del cliente: domingos cerrados (CF-18)
 - [ ] Revisar cada ticket y mover a Done solo si cumple
