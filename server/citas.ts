@@ -96,6 +96,131 @@ function horasAlternas(servicio: ServicioRow, fecha: string, hora: string): stri
   return (posteriores.length > 0 ? posteriores : horas).slice(0, 3)
 }
 
+interface CitaDetalleRow {
+  codigo: string
+  fecha: string
+  hora: string
+  duracion_min: number
+  estado: string
+  cliente_nombre: string
+  servicio_id: number
+  servicio_nombre: string
+  servicio_precio: number
+}
+
+const CODIGO_VALIDO = /^[A-HJ-NP-Z2-9]{6}$/
+
+const MENSAJES_NO_CANCELABLE: Record<string, string> = {
+  cancelada: 'Esta cita ya está cancelada',
+  atendida: 'Esta cita ya se atendió',
+  no_asistio: 'Esta cita se marcó como no asistida',
+}
+
+function normalizarCodigo(valor: string): string {
+  return valor.trim().toUpperCase()
+}
+
+function buscarCita(codigo: string): CitaDetalleRow | undefined {
+  return db
+    .prepare(
+      `SELECT c.codigo, c.fecha, c.hora, c.duracion_min, c.estado, c.cliente_nombre,
+              s.id AS servicio_id, s.nombre AS servicio_nombre, s.precio AS servicio_precio
+       FROM citas c
+       JOIN servicios s ON c.servicio_id = s.id
+       WHERE c.codigo = ?`,
+    )
+    .get(codigo) as unknown as CitaDetalleRow | undefined
+}
+
+function respuestaCita(cita: CitaDetalleRow) {
+  return {
+    codigo: cita.codigo,
+    fecha: cita.fecha,
+    hora: cita.hora,
+    duracion_min: cita.duracion_min,
+    estado: cita.estado,
+    cliente_nombre: cita.cliente_nombre,
+    servicio: {
+      id: cita.servicio_id,
+      nombre: cita.servicio_nombre,
+      precio: cita.servicio_precio,
+    },
+  }
+}
+
+citasRouter.get('/citas/:codigo', (req, res) => {
+  const codigo = normalizarCodigo(req.params.codigo)
+
+  if (!CODIGO_VALIDO.test(codigo)) {
+    return res.status(400).json({
+      error: 'Ese código no es válido',
+      codigo: 'CODIGO_INVALIDO',
+    })
+  }
+
+  const cita = buscarCita(codigo)
+  if (!cita) {
+    return res.status(404).json({
+      error: 'No encontramos esa cita',
+      codigo: 'CITA_NO_ENCONTRADA',
+    })
+  }
+
+  return res.json(respuestaCita(cita))
+})
+
+citasRouter.post('/citas/:codigo/cancelar', (req, res) => {
+  const codigo = normalizarCodigo(req.params.codigo)
+
+  if (!CODIGO_VALIDO.test(codigo)) {
+    return res.status(400).json({
+      error: 'Ese código no es válido',
+      codigo: 'CODIGO_INVALIDO',
+    })
+  }
+
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    const cita = buscarCita(codigo)
+
+    if (!cita) {
+      db.exec('ROLLBACK')
+      return res.status(404).json({
+        error: 'No encontramos esa cita',
+        codigo: 'CITA_NO_ENCONTRADA',
+      })
+    }
+
+    if (cita.estado !== 'pendiente' && cita.estado !== 'confirmada') {
+      db.exec('ROLLBACK')
+      return res.status(409).json({
+        error: MENSAJES_NO_CANCELABLE[cita.estado] ?? 'Esta cita no se puede cancelar',
+        codigo: 'NO_SE_PUEDE_CANCELAR',
+        estado: cita.estado,
+      })
+    }
+
+    db.prepare("UPDATE citas SET estado = 'cancelada' WHERE codigo = ?").run(codigo)
+
+    const actualizada = buscarCita(codigo)
+    db.exec('COMMIT')
+
+    if (!actualizada) throw new Error('La cita desapareció al cancelarla')
+
+    return res.json(respuestaCita(actualizada))
+  } catch {
+    try {
+      db.exec('ROLLBACK')
+    } catch {
+      // la transacción ya se cerró
+    }
+    return res.status(500).json({
+      error: 'No se pudo cancelar la cita',
+      codigo: 'ERROR_INTERNO',
+    })
+  }
+})
+
 citasRouter.post('/citas', (req, res) => {
   const parse = citaSchema.safeParse(req.body)
   if (!parse.success) {
