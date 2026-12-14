@@ -219,6 +219,14 @@ instancias, pero no es el caso.
 **Consecuencia:** suficiente para el ejercicio; **deuda técnica** anotada: si hubiera
 varias empleadas, se pasa a usuarios con sesión.
 
+### ADR-005 · El WhatsApp del salón va en una variable de entorno
+**Contexto:** el mensaje de confirmación se envía desde el celular de la clienta al
+número del salón, y ese número todavía no lo ha dado la dueña.
+**Decisión:** `VITE_WHATSAPP_SALON` en `.env` (solo dígitos, con lada). Si está vacía,
+el botón «Enviar por WhatsApp» **no se muestra**; nunca se inventa un número.
+**Consecuencia:** cambiar el número no requiere recompilar la lógica, solo el valor y un
+nuevo `build`. Queda pendiente que la clienta entregue el número real.
+
 ## 9. Definition of Done
 
 Un ticket está terminado cuando:

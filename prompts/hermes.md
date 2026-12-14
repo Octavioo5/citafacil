@@ -340,6 +340,114 @@ Al terminar:
 3. NO hagas merge.
 ```
 
+## 2.4 · CF-08 parte A: consultar y cancelar (servidor)
+
+```
+Trabaja el ticket CF-08 de Linear ("Código de cita y WhatsApp"), SOLO el servidor.
+Ya estás en la rama feature/CF-08-codigo. No la cambies y no hagas merge.
+PROHIBIDO tocar src/. No añadas dependencias.
+
+Archivo 1 — server/citas.ts (añadir al mismo router)
+
+const CODIGO_VALIDO = /^[A-HJ-NP-Z2-9]{6}$/
+function normalizarCodigo(valor: string): string  // trim + toUpperCase()
+
+GET /citas/:codigo
+- Si no cumple CODIGO_VALIDO → 400 { error: 'Ese código no es válido', codigo: 'CODIGO_INVALIDO' }.
+- Buscar `SELECT c.*, s.nombre AS servicio_nombre, s.precio AS servicio_precio
+  FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.codigo = ?`.
+- Si no existe → 404 { error: 'No encontramos esa cita', codigo: 'CITA_NO_ENCONTRADA' }.
+  La respuesta no incluye ninguna otra cita ni lista nada.
+- 200 con este cuerpo exacto:
+  { codigo, fecha, hora, duracion_min, estado, cliente_nombre,
+    servicio: { id: c.servicio_id, nombre: servicio_nombre, precio: servicio_precio } }
+
+POST /citas/:codigo/cancelar
+- Mismo 400 y mismo 404 que arriba.
+- En una transacción (BEGIN IMMEDIATE):
+  · estado 'pendiente' o 'confirmada' → UPDATE estado = 'cancelada' y COMMIT.
+  · estado 'cancelada' → ROLLBACK y 409
+    { error: 'Esta cita ya está cancelada', codigo: 'NO_SE_PUEDE_CANCELAR', estado: 'cancelada' }.
+  · estado 'atendida' → 409 { error: 'Esta cita ya se atendió', codigo: 'NO_SE_PUEDE_CANCELAR', estado: 'atendida' }.
+  · estado 'no_asistio' → 409 { error: 'Esta cita se marcó como no asistida', codigo: 'NO_SE_PUEDE_CANCELAR', estado: 'no_asistio' }.
+- 200 con el mismo cuerpo que el GET, ya con estado 'cancelada'.
+
+Archivo 2 — tests/citas-codigo.test.ts (nuevo)
+
+Copia el patrón de tests/citas.test.ts (imports dinámicos con NODE_ENV=test,
+fechas con offset +10 en adelante, limpieza en cada prueba y en `after`).
+Reutiliza el servicio de 30 min que ya existe.
+
+1. Reservar por API y luego GET /api/citas/:codigo → 200 con servicio, fecha, hora y estado 'pendiente'.
+2. Código inexistente 'ZZZZZZ' → 404 CITA_NO_ENCONTRADA y el cuerpo NO trae `cliente_nombre`.
+3. Código con formato inválido ('abc', '123456') → 400 CODIGO_INVALIDO.
+4. El código se acepta en minúsculas y con espacios (' ab12cd ') → 200 (se normaliza).
+5. Cancelar → 200 estado 'cancelada'; después GET /api/disponibilidad ya ofrece esa hora.
+6. Cancelar dos veces → el segundo intento 409 NO_SE_PUEDE_CANCELAR.
+7. Cancelar una cita 'atendida' (insertada directo en la base) → 409.
+
+Al terminar: npm.cmd test y npm.cmd run build, pega la salida,
+comenta en Linear CF-08 y NO hagas merge.
+```
+
+---
+
+## 2.5 · CF-08 parte B: pantalla de consulta y botón de WhatsApp
+
+```
+Parte B del ticket CF-08. Rama feature/CF-08-codigo. PROHIBIDO tocar server/.
+No añadas dependencias.
+
+Archivo 1 — src/lib/whatsapp.ts (nuevo)
+
+  export function mensajeConfirmacion(cita: CitaCreada): string
+  // `Hola Salón Aurora, confirmo mi cita con código ${cita.codigo}: ${cita.servicio.nombre}
+  //  el ${fechaLarga(cita.fecha)} a las ${cita.hora}.`
+  export function enlaceWhatsapp(texto: string): string | null
+  // const numero = import.meta.env.VITE_WHATSAPP_SALON
+  // si no hay número o está vacío → null; si hay → `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+
+Archivo 2 — src/lib/api.ts (añadir)
+
+  export interface CitaDetalle { codigo: string; fecha: string; hora: string; duracion_min: number;
+    estado: 'pendiente' | 'confirmada' | 'atendida' | 'cancelada' | 'no_asistio';
+    cliente_nombre: string; servicio: { id: number; nombre: string; precio: number } }
+  getCita(codigo: string): Promise<CitaDetalle>      → GET /api/citas/:codigo
+  cancelarCita(codigo: string): Promise<CitaDetalle> → POST /api/citas/:codigo/cancelar
+  (usa encodeURIComponent sobre el código)
+
+Archivo 3 — src/components/ConsultaCita.tsx (nuevo)
+
+- Campo «Código de tu cita» (maxLength 8) + botón «Buscar cita». Al enviar, getCita.
+- El campo se escribe en mayúsculas (al onChange: value.toUpperCase()).
+- 404 / 400: mostrar el mensaje del servidor («No encontramos esa cita…»).
+- Encontrada: tarjeta con servicio, fechaLarga + hora, duración, precio, «A nombre de»
+  y una etiqueta de estado con color: pendiente/confirmada → verde, cancelada →
+  tinta suave, atendida → verde oscuro, no_asistio → terracota.
+- Botón «Cancelar cita» (solo si estado es pendiente o confirmada). Al pulsarlo
+  aparece una confirmación en línea: «¿Cancelar tu cita del {fecha} a las {hora}?
+  Se libera el horario.» con «Sí, cancelar» y «No, volver». Nunca uses window.confirm.
+- Cancelada con éxito: la tarjeta se actualiza a estado cancelada y se muestra
+  «Tu cita quedó cancelada. El horario ya está libre.»
+- Si el servidor responde 409, muestra su mensaje y refresca con getCita.
+- Botón «Enviar por WhatsApp» con enlaceWhatsapp(mensaje…), target="_blank"
+  rel="noreferrer noopener"; si enlaceWhatsapp devuelve null, no renderices el botón.
+
+Archivo 4 — src/components/Reserva.tsx (modificar)
+
+En la tarjeta de confirmación, debajo del código, añade «Enviar por WhatsApp» con
+enlaceWhatsapp(mensajeConfirmacion(creada)) y la misma condición de ocultar si es null.
+No cambies nada más.
+
+Archivo 5 — src/App.tsx (modificar)
+
+Nueva sección con id="consulta", título «Consultar o cancelar mi cita» y
+<ConsultaCita />, debajo de la de reserva.
+
+Al terminar: npm.cmd run typecheck y npm.cmd run build, pega la salida,
+comenta en Linear CF-08 y NO hagas merge.
+```
+
 ---
 
 ## 3 · Corregir según la revisión
