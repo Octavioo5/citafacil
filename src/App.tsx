@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Catalogo from './components/Catalogo'
+import ConsultaCita from './components/ConsultaCita'
 import Reserva from './components/Reserva'
 import { getServicios, type Servicio } from './lib/api'
 
@@ -94,6 +95,25 @@ export default function App() {
           </h2>
           <div className="mt-6">
             <Reserva servicio={servicioElegido} />
+          </div>
+        </section>
+
+        <section
+          id="consulta"
+          className="mt-16 scroll-mt-6"
+          aria-labelledby="titulo-consulta"
+        >
+          <h2
+            id="titulo-consulta"
+            className="font-display text-2xl font-semibold text-tinta"
+          >
+            Consultar o cancelar mi cita
+          </h2>
+          <p className="mt-2 max-w-md text-sm text-tinta/70">
+            Escribe el código de 6 caracteres que te dimos al reservar.
+          </p>
+          <div className="mt-6">
+            <ConsultaCita />
           </div>
         </section>
       </main>

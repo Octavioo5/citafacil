@@ -34,6 +34,23 @@ export interface CitaNueva {
   acepta_aviso: boolean
 }
 
+export type EstadoCita =
+  | 'pendiente'
+  | 'confirmada'
+  | 'atendida'
+  | 'cancelada'
+  | 'no_asistio'
+
+export interface CitaDetalle {
+  codigo: string
+  fecha: string
+  hora: string
+  duracion_min: number
+  estado: EstadoCita
+  cliente_nombre: string
+  servicio: { id: number; nombre: string; precio: number }
+}
+
 interface ErrorCuerpo {
   error?: string
   codigo?: string
@@ -95,4 +112,16 @@ export async function crearCita(datos: CitaNueva): Promise<CitaCreada> {
     body: JSON.stringify(datos),
   })
   return leerJson<CitaCreada>(res)
+}
+
+export async function getCita(codigo: string): Promise<CitaDetalle> {
+  const res = await fetch(`/api/citas/${encodeURIComponent(codigo)}`)
+  return leerJson<CitaDetalle>(res)
+}
+
+export async function cancelarCita(codigo: string): Promise<CitaDetalle> {
+  const res = await fetch(`/api/citas/${encodeURIComponent(codigo)}/cancelar`, {
+    method: 'POST',
+  })
+  return leerJson<CitaDetalle>(res)
 }
