@@ -37,7 +37,7 @@
 
 | # | Evidencia | Archivo | Qué demuestra |
 |---|---|---|---|
-| E-14 | `npm test` en verde | `e14-tests.png` | 16 casos automáticos |
+| E-14 | `npm test` en verde | `e14-tests.png` | 23 casos automáticos (10 de citas, 11 de disponibilidad, 2 de catálogo) |
 | E-15 | Bug B-01 reproducido y corregido | `e15-bug.png` | Ciclo de corrección |
 | E-16 | Checklist manual firmado | `e16-checklist.png` | Aceptación del cliente |
 | E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba |
