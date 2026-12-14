@@ -1,0 +1,98 @@
+export interface Servicio {
+  id: number
+  slug: string
+  nombre: string
+  duracion_min: number
+  precio: number
+}
+
+export interface Disponibilidad {
+  fecha: string
+  servicio_id: number
+  duracion_min: number
+  cerrado: boolean
+  motivo: string | null
+  horas: string[]
+}
+
+export interface CitaCreada {
+  codigo: string
+  fecha: string
+  hora: string
+  duracion_min: number
+  estado: string
+  servicio: { id: number; nombre: string; precio: number }
+}
+
+export interface CitaNueva {
+  servicio_id: number
+  fecha: string
+  hora: string
+  cliente_nombre: string
+  cliente_telefono: string
+  notas?: string
+  acepta_aviso: boolean
+}
+
+interface ErrorCuerpo {
+  error?: string
+  codigo?: string
+  horas_alternas?: string[]
+}
+
+export class ApiError extends Error {
+  status: number
+  codigo: string
+  horasAlternas: string[]
+
+  constructor(status: number, mensaje: string, codigo: string, horasAlternas: string[] = []) {
+    super(mensaje)
+    this.status = status
+    this.codigo = codigo
+    this.horasAlternas = horasAlternas
+  }
+}
+
+async function leerJson<T>(res: Response): Promise<T> {
+  if (res.ok) {
+    return (await res.json()) as T
+  }
+
+  let cuerpo: ErrorCuerpo = {}
+  try {
+    cuerpo = (await res.json()) as ErrorCuerpo
+  } catch {
+    // respuesta sin JSON (por ejemplo, un error de red del hosting)
+  }
+
+  throw new ApiError(
+    res.status,
+    cuerpo.error ?? 'No pudimos completar la solicitud.',
+    cuerpo.codigo ?? 'ERROR_DESCONOCIDO',
+    cuerpo.horas_alternas ?? [],
+  )
+}
+
+export async function getServicios(): Promise<Servicio[]> {
+  const res = await fetch('/api/servicios')
+  return leerJson<Servicio[]>(res)
+}
+
+export async function getDisponibilidad(
+  servicioId: number,
+  fecha: string,
+): Promise<Disponibilidad> {
+  const res = await fetch(
+    `/api/disponibilidad?fecha=${encodeURIComponent(fecha)}&servicio_id=${servicioId}`,
+  )
+  return leerJson<Disponibilidad>(res)
+}
+
+export async function crearCita(datos: CitaNueva): Promise<CitaCreada> {
+  const res = await fetch('/api/citas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos),
+  })
+  return leerJson<CitaCreada>(res)
+}
