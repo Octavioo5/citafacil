@@ -34,7 +34,7 @@
 - [x] CF-05 Catálogo (prompt 2 con el ticket)
 - [x] CF-06 Disponibilidad
 - [x] CF-07 Reservar (el más importante) — API y pantalla, merge `e05fcdc`
-- [ ] CF-08 Código + WhatsApp
+- [x] CF-08 Código + WhatsApp — consulta, cancelación y `wa.me`, commit `e2242a8`
 - [ ] CR-01 del cliente: domingos cerrados (CF-18)
 - [ ] Revisar cada ticket y mover a Done solo si cumple
 
