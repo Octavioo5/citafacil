@@ -28,6 +28,7 @@ Los roles se intercambiaron en el segundo sprint; el detalle está en
 | Gestión (Linear) | workspace `octaviolopez`, proyecto **CitaFácil** (19 tickets) |
 | Documentación | carpeta `docs/` de este repositorio |
 | Evidencias | carpeta `evidencias/` |
+| Documento único | `CitaFacil-proyecto.pdf` (70 páginas): las 5 fases y el anexo de evidencias |
 
 El repositorio es público: se puede revisar el historial, las 15 ramas
 (`feature/CF-…`, `fix/…`) y los merges ticket por ticket.
