@@ -39,7 +39,7 @@ Documentos de apoyo:
 - `docs/GUION-DEMO.md` — guion de la presentación de 8–10 minutos.
 - `docs/plantillas/` — solicitud de cambio, revisión de código y acta de aceptación.
 - `prompts/hermes.md` — los prompts exactos para dirigir a Hermes.
-- `backlog/BACKLOG.md` — las 18 tareas del proyecto con criterios de aceptación.
+- `backlog/BACKLOG.md` — las 19 tareas del proyecto con criterios de aceptación.
 
 ---
 
@@ -63,10 +63,16 @@ npm run build      # compila el sitio a dist/
 
 ## Estado
 
+Proyecto **terminado y publicado** el 14 de diciembre de 2026.
+
 - [x] Día 1 — Hermes instalado y con modelo; Linear conectado; 19 tareas creadas por el agente
-- [ ] Día 1 — Entrevista y aprobación de historias
-- [ ] Día 2 — Diseño
-- [ ] Día 3 — Sprint 1
-- [ ] Día 4 — Sprint 2
-- [ ] Día 5 — Pruebas y correcciones
-- [ ] Día 6 — Despliegue, demo y entrega
+- [x] Día 1 — Entrevista y aprobación de historias
+- [x] Día 2 — Diseño (modelo, API, wireframes, 8 ADRs)
+- [x] Día 3 — Sprint 1: catálogo, disponibilidad, reserva, código y panel
+- [x] Día 4 — Sprint 2: estados, bloqueos, reporte, domingos y corrección de bugs
+- [x] Día 5 — Pruebas (72 casos) y checklist manual en producción
+- [x] Día 6 — Despliegue, manual, acta, demo y retrospectiva
+
+**Enlaces:** [sitio en producción](https://citafacil-ojkm.onrender.com) ·
+[repositorio](https://github.com/Octavioo5/citafacil) · portada de la entrega en
+`ENTREGA.md`.
