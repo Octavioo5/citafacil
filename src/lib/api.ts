@@ -205,3 +205,30 @@ export async function borrarBloqueo(id: number, token: string): Promise<void> {
   })
   await leerJson<{ borrado: boolean }>(res)
 }
+
+export interface ReporteServicio {
+  servicio_id: number
+  nombre: string
+  citas: number
+  atendidas: number
+  ingreso_cobrado: number
+}
+
+export interface ReporteDia {
+  fecha: string
+  total: number
+  pendientes: number
+  confirmadas: number
+  atendidas: number
+  canceladas: number
+  no_asistio: number
+  ingreso_cobrado: number
+  por_servicio: ReporteServicio[]
+}
+
+export async function getReporte(fecha: string, token: string): Promise<ReporteDia> {
+  const res = await fetch(`/api/admin/reporte?fecha=${encodeURIComponent(fecha)}`, {
+    headers: { 'X-Admin-Token': token },
+  })
+  return leerJson<ReporteDia>(res)
+}

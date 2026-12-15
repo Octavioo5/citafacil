@@ -45,6 +45,14 @@ interface CitaChoqueRow {
   cliente_nombre: string
 }
 
+interface ServicioResumen {
+  servicio_id: number
+  nombre: string
+  citas: number
+  atendidas: number
+  ingreso_cobrado: number
+}
+
 const ESTADOS = ['pendiente', 'confirmada', 'atendida', 'cancelada', 'no_asistio'] as const
 const ESTADOS_ACTIVOS: readonly string[] = ['pendiente', 'confirmada', 'atendida']
 
@@ -88,6 +96,47 @@ function buscarCitaPorId(id: number): CitaDbRow | undefined {
   return db.prepare(`${SELECT_CITA} WHERE c.id = ?`).get(id) as unknown as
     | CitaDbRow
     | undefined
+}
+
+/**
+ * Totales de un día. Se usa en la agenda y en el reporte para que las dos
+ * pantallas no puedan decir números distintos (criterio de CF-12).
+ */
+function contarCitas(citas: CitaDbRow[]) {
+  const resumen = {
+    total: citas.length,
+    pendientes: 0,
+    confirmadas: 0,
+    atendidas: 0,
+    canceladas: 0,
+    no_asistio: 0,
+    ingreso_estimado: 0,
+  }
+
+  for (const cita of citas) {
+    switch (cita.estado) {
+      case 'pendiente':
+        resumen.pendientes++
+        resumen.ingreso_estimado += cita.servicio_precio
+        break
+      case 'confirmada':
+        resumen.confirmadas++
+        resumen.ingreso_estimado += cita.servicio_precio
+        break
+      case 'atendida':
+        resumen.atendidas++
+        resumen.ingreso_estimado += cita.servicio_precio
+        break
+      case 'cancelada':
+        resumen.canceladas++
+        break
+      case 'no_asistio':
+        resumen.no_asistio++
+        break
+    }
+  }
+
+  return resumen
 }
 
 /**
@@ -154,38 +203,7 @@ adminRouter.get('/admin/citas', requiereAdmin, (req, res) => {
     )
     .all(fecha) as unknown as BloqueoDbRow[]
 
-  const resumen = {
-    total: citas.length,
-    pendientes: 0,
-    confirmadas: 0,
-    atendidas: 0,
-    canceladas: 0,
-    no_asistio: 0,
-    ingreso_estimado: 0,
-  }
-
-  for (const cita of citas) {
-    switch (cita.estado) {
-      case 'pendiente':
-        resumen.pendientes++
-        resumen.ingreso_estimado += cita.servicio_precio
-        break
-      case 'confirmada':
-        resumen.confirmadas++
-        resumen.ingreso_estimado += cita.servicio_precio
-        break
-      case 'atendida':
-        resumen.atendidas++
-        resumen.ingreso_estimado += cita.servicio_precio
-        break
-      case 'cancelada':
-        resumen.canceladas++
-        break
-      case 'no_asistio':
-        resumen.no_asistio++
-        break
-    }
-  }
+  const resumen = contarCitas(citas)
 
   return res.json({
     fecha,
@@ -197,6 +215,66 @@ adminRouter.get('/admin/citas', requiereAdmin, (req, res) => {
       hora_fin: bloqueo.hora_fin,
       motivo: bloqueo.motivo,
     })),
+  })
+})
+
+/**
+ * Reporte del día (CF-12). Usa los mismos totales que la agenda para que ambas
+ * pantallas coincidan, pero el dinero que muestra es el **cobrado**: solo las
+ * citas atendidas (ADR-007). La agenda muestra el estimado, que incluye las
+ * pendientes y confirmadas.
+ */
+adminRouter.get('/admin/reporte', requiereAdmin, (req, res) => {
+  const fecha =
+    typeof req.query.fecha === 'string' && req.query.fecha
+      ? req.query.fecha
+      : getFechaLocalMazatlan()
+
+  if (!esFechaValida(fecha)) {
+    return res.status(400).json({ error: 'La fecha no es válida', codigo: 'FECHA_INVALIDA' })
+  }
+
+  const citas = db
+    .prepare(`${SELECT_CITA} WHERE c.fecha = ? ORDER BY c.hora ASC`)
+    .all(fecha) as unknown as CitaDbRow[]
+
+  const totales = contarCitas(citas)
+  let ingresoCobrado = 0
+
+  const servicios = new Map<number, ServicioResumen>()
+
+  for (const cita of citas) {
+    const fila = servicios.get(cita.servicio_id) ?? {
+      servicio_id: cita.servicio_id,
+      nombre: cita.servicio_nombre,
+      citas: 0,
+      atendidas: 0,
+      ingreso_cobrado: 0,
+    }
+
+    fila.citas++
+
+    if (cita.estado === 'atendida') {
+      fila.atendidas++
+      fila.ingreso_cobrado += cita.servicio_precio
+      ingresoCobrado += cita.servicio_precio
+    }
+
+    servicios.set(cita.servicio_id, fila)
+  }
+
+  return res.json({
+    fecha,
+    total: totales.total,
+    pendientes: totales.pendientes,
+    confirmadas: totales.confirmadas,
+    atendidas: totales.atendidas,
+    canceladas: totales.canceladas,
+    no_asistio: totales.no_asistio,
+    ingreso_cobrado: ingresoCobrado,
+    por_servicio: [...servicios.values()].sort(
+      (a, b) => b.citas - a.citas || a.nombre.localeCompare(b.nombre, 'es'),
+    ),
   })
 })
 
