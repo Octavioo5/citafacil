@@ -31,7 +31,7 @@
 | E-10 | Comentario de revisión del líder | `e10-revision.png` | Hay revisión humana, no solo «done» |
 | E-11 | Solicitud de cambio CR-01 | `e11-cambio.png` | El cliente pidió y decidió |
 | E-12 | Rama y commits por ticket | `e12-git-log.png` | Trazabilidad |
-| E-13 | Pantalla funcionando | `e13-reserva.jpg`, `e13-confirmacion.jpg`, `e13-consulta.jpg`, `e13-panel.jpg`, `e13-panel-estados.jpg`, `e13-panel-bloqueos.jpg`, `e13-panel-reporte.jpg` (catálogo en `e13-catalogo.png`) | Formulario con rejilla de horas, confirmación con código y botón de WhatsApp, consulta por código, agenda del panel con su resumen, el cambio de estado con su confirmación de cancelación, los horarios bloqueados con su motivo y el reporte del día con el ingreso cobrado. Capturadas a 780 px de ancho desde el navegador real |
+| E-13 | Pantalla funcionando | `e13-reserva.png`, `e13-confirmacion.jpg`, `e13-consulta.jpg`, `e13-panel.jpg`, `e13-panel-estados.jpg`, `e13-panel-bloqueos.jpg`, `e13-panel-reporte.jpg` (catálogo en `e13-catalogo.png`) | Formulario con rejilla de horas (la de `e13-reserva.png` es ya la de producción, 19 dic), confirmación con código y botón de WhatsApp, consulta por código, agenda del panel con su resumen, el cambio de estado con su confirmación de cancelación, los horarios bloqueados con su motivo y el reporte del día con el ingreso cobrado. Capturadas desde el navegador real |
 
 ## Día 5 · Pruebas
 
@@ -46,8 +46,8 @@
 
 | # | Evidencia | Archivo | Qué demuestra |
 |---|---|---|---|
-| E-18 | URL en producción con HTTPS | `e18-produccion.png` | Portada con candado y la barra `https://`, servicio despierto y 5 servicios en el catálogo |
-| E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada por la dueña desde su teléfono, con su código, vista después en la agenda |
+| E-18 | URL en producción con HTTPS | `e18-produccion.png` | Capturada el 14/12/2026 desde el teléfono: barra con `https://…onrender.com` y la portada de Salón Aurora con sus 5 servicios |
+| E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada desde el teléfono el 14/12/2026: Peinado el sáb 19 de dic a las 14:00, código **XJ5WCY** y botón «Enviar por WhatsApp» |
 | E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` | La dueña usando el panel en su teléfono con el guion de 15 min de `docs/MANUAL-DUENA.md` |
 | E-21 | Acta firmada | `e21-acta.png` | `docs/ACTA-ENTREGA.md` impresa y firmada por clienta y líder |
 | E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
