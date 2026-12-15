@@ -144,11 +144,11 @@ sigue en `docs/plantillas/acta-aceptacion.md`). Se firma el día 6 con:
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Qué funcionó? | |
-| ¿Qué no funcionó? | |
-| ¿Qué haríamos distinto? | |
-| ¿Qué se recortó y por qué? | |
-| ¿Qué deuda técnica queda? | Token simple, SQLite en plan gratis, sin correo automático |
+| ¿Qué funcionó? | Tickets pequeños con criterios de aceptación y una rama por ticket: cada merge a `master` entraba con pruebas en verde. Los ADR evitaron volver a discutir lo ya decidido (SQLite, validar el traslape en el servidor, la clave del panel fuera del código). Tener un **código de error por regla** (`HORARIO_OCUPADO`, `DIA_CERRADO`, `MUY_PRONTO`…) hizo que las pruebas y los mensajes dijeran lo mismo. El código de regresión de cada bug (CF-14) dejó el arreglo protegido. |
+| ¿Qué no funcionó? | El modelo de IA se quedó sin cupo a media semana (Groq daba 8 000 TPM y Hermes pide ~11 400; con Gemini el tope fue de 250 000 tokens por minuto y la sesión ya llevaba ~90 000). A partir de CF-10 el equipo escribió el código y Hermes quedó para el tablero y la documentación; se anotó en la bitácora sin disfrazarlo. El primer reporte del día olvidó el estado «no asistió» (B-02). El primer guion de la demo tenía cifras viejas (16 pruebas, 18 tareas) hasta que se revisó en CF-17. |
+| ¿Qué haríamos distinto? | Calcular el contexto que consume Hermes **antes** de arrancar y dejar `/new` programado cada cierto número de tickets, no cuando la sesión ya no cabe. Escribir la prueba de regresión en el mismo commit que el arreglo, no en un ticket posterior. Leer el guion y la documentación contra el código antes de darlos por cerrados. |
+| ¿Qué se recortó y por qué? | **CR-03 (aviso por correo)** se rechazó del MVP: no es el dolor principal —ese es el traslape—, depende de un servicio externo y el tiempo no alcanzaba para hacerlo bien; quedó en el backlog como CF-19. **Varios usuarios de administración** no se hicieron porque hay una sola persona atendiendo (ADR-004). **Pagos en línea** quedaron fuera por decisión de la clienta (el salón cobra en local). |
+| ¿Qué deuda técnica queda? | Token único de administración (`X-Admin-Token` en `.env`, sin cuentas por empleada) · SQLite en un plan gratuito con **disco temporal**: al redesplegar se pierden las citas (ADR-008; se pasa a disco persistente o PostgreSQL) · la confirmación por WhatsApp se envía a mano con el botón, no automática · sin aviso de correo al crear o cancelar |
 
 ## 10. Lecciones aprendidas (para la presentación)
 

@@ -77,7 +77,7 @@
 - [ ] Capacitar a la dueña 15 min → **E-20**
 - [ ] Firmar acta → **E-21**
 - [ ] Ensayar la demo cronometrada (`docs/GUION-DEMO.md`) — ensayo técnico hecho, falta el hablado
-- [ ] Retrospectiva → **E-22**
+- [x] Retrospectiva escrita en `docs/05-IMPLEMENTACION.md` §9 → **E-22** (falta la captura)
 
 **Cierre del día:** demo ensayada y evidencia completa.
 
