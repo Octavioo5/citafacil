@@ -267,6 +267,19 @@ confirmadas + atendidas** (lo que va a entrar). El reporte de CF-12 añadirá
 **Consecuencia:** dos cifras con nombre propio. Se explican en pantalla con una línea
 de texto para que la dueña no las confunda.
 
+### ADR-008 · Publicación en Render gratuito, con datos iniciales automáticos
+**Contexto:** hace falta una URL con HTTPS para la entrega y no hay servidor propio. El
+plan gratuito de Render no conserva el disco al redesplegar.
+**Decisión:** desplegar en Render con `render.yaml` (Node 24, `npm ci && npm run build`,
+`npm start`, salud en `/api/salud`) y **sembrar los datos iniciales al arrancar** solo si
+la tabla `servicios` está vacía. `ADMIN_TOKEN` se genera en Render y se entrega por el
+gestor de contraseñas, nunca por el chat.
+**Consecuencia:** el sitio nunca arranca sin los 5 servicios ni el horario, y las
+ediciones de la dueña no se sobrescriben mientras el disco dure. Al redesplegar la base
+puede reiniciarse: se acepta para el ejercicio y se documenta; para uso real se pasa a
+un plan con disco persistente o a PostgreSQL (ADR-002). El respaldo diario es copiar
+`server/data/citafacil.db`.
+
 ## 9. Definition of Done
 
 Un ticket está terminado cuando:

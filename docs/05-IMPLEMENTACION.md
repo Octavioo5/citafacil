@@ -26,6 +26,9 @@ copy .env.example .env
 # 3. Datos iniciales
 npm run seed
 
+# En Render no hace falta: si la base llega vacía, el servidor siembra los
+# 5 servicios y los ajustes al arrancar (server/datos-iniciales.ts).
+
 # 4. Compilar y levantar
 npm run build
 npm start                 # sirve API + sitio en http://localhost:3001
@@ -33,23 +36,55 @@ npm start                 # sirve API + sitio en http://localhost:3001
 
 ## 3. Despliegue (paso a paso)
 
-1. Crear cuenta en el proveedor (Render permite un servicio web gratis).
-2. Conectar el repositorio de GitHub.
-3. Configurar:
-   - Build: `npm ci && npm run build`
-   - Start: `npm start`
-   - Variables: `ADMIN_TOKEN`, `NODE_ENV=production`
-4. Verificar:
-   - La portada carga por HTTPS.
-   - `GET /api/servicios` responde.
-   - Reservar una cita de prueba funciona.
-   - El panel pide token y sin él responde `401`.
-5. **Respaldo antes de cargar datos reales:** copiar `citafacil.db`.
-6. Cargar los servicios reales de Aurora y desactivar los de prueba.
+### 3.1 Opción recomendada: Render
 
-> **Aviso de persistencia:** en planes gratuitos el disco puede reiniciarse al
-> redesplegar. Para el ejercicio se acepta y se documenta; para uso real se pasa a
-> PostgreSQL (ver ADR-002).
+Render da HTTPS y despliegue desde Git sin tarjeta. El plano está en `render.yaml`.
+
+1. **Subir el repositorio a GitHub.** Hoy el repo es local y no tiene remoto:
+   ```powershell
+   git remote add origin https://github.com/USUARIO/citafacil.git
+   git push -u origin master
+   ```
+   Si el repo debe ser privado, se conecta la cuenta de GitHub a Render.
+2. **Crear el servicio azul.** En Render: *New → Blueprint*, elegir el repo. Render lee
+   `render.yaml` y propone: Node 24, `npm ci && npm run build`, `npm start`, salud en
+   `/api/salud` y una `ADMIN_TOKEN` generada.
+3. **Esperar el primer despliegue** y abrir la URL `https://citafacil.onrender.com`
+   (el nombre puede variar). El plan gratuito duerme el servicio tras unos minutos sin
+   uso: la primera visita tarda ~30 s en despertar.
+4. **Verificar** (ver §3.3).
+5. **Entregar la clave.** Copiar `ADMIN_TOKEN` desde *Environment* de Render al gestor
+   de contraseñas de la clienta. No se pega en el chat ni en el repositorio.
+
+> **Disco efímero:** al redesplegar, el archivo `server/data/citafacil.db` puede
+> reiniciarse. El servidor vuelve a sembrar los servicios y el horario, pero **se
+> pierden las citas**. Para la demo se acepta y se respalda antes de cada despliegue;
+> para uso real se contrata un disco persistente o se pasa a PostgreSQL (ADR-008).
+
+### 3.2 Alternativa temporal: túnel HTTPS
+
+Si todavía no hay cuenta de Render, para la demo se puede levantar el sitio en la
+computadora y exponerlo con un túnel:
+
+```powershell
+npm run build
+npm start                                  # en una terminal
+cloudflared tunnel --url http://localhost:3001   # en otra
+```
+
+Cloudflare devuelve una URL `https://…trycloudflare.com` que funciona **solo mientras
+la computadora y el túnel sigan encendidos**. Sirve para enseñar la app y tomar las
+capturas E-18/E-19, no como publicación definitiva.
+
+### 3.3 Verificación después de publicar
+
+- [ ] `https://…/api/salud` responde `{ "ok": true }`.
+- [ ] `GET /api/servicios` devuelve 5 servicios.
+- [ ] La portada carga por HTTPS y el botón de WhatsApp abre el chat.
+- [ ] Reservar una cita de prueba funciona y devuelve código.
+- [ ] El panel sin clave responde `401`; con la clave, muestra la agenda.
+- [ ] La misma cita aparece en la agenda y en el reporte.
+- [ ] El certificado HTTPS es válido (candado).
 
 ## 4. Datos iniciales
 
@@ -67,7 +102,7 @@ Horario: Lun–Sáb 09:00–19:00. Domingo cerrado. Comida 14:00–15:00 (bloque
 
 | Qué | Cómo | Frecuencia |
 |---|---|---|
-| Base de datos | Copiar `citafacil.db` a `respaldos/AAAA-MM-DD.db` | Diario |
+| Base de datos | Copiar `server/data/citafacil.db` a `respaldos/AAAA-MM-DD.db` | Diario y antes de cada despliegue |
 | Código | `git push` | Cada ticket |
 | Configuración | `.env` en gestor de contraseñas, nunca en el repo | Al cambiar |
 
