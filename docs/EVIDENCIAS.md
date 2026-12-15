@@ -52,6 +52,12 @@
 | E-21 | Acta firmada | `e21-acta.png` | `docs/ACTA-ENTREGA.md` impresa y firmada por clienta y líder |
 | E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
 
+> **Respaldo de la demo:** `evidencias/demo/` guarda las capturas del producto en el
+> orden del guion, la salida **real** de `npm test`, la del ensayo técnico y el
+> `git log`. Las capturas de Linear y de Hermes (E-01, E-02, E-03, E-05, E-09, E-10,
+> E-11, E-12) solo las puede tomar quien tenga esa sesión abierta; el inventario está
+> en `evidencias/demo/README.md`.
+
 ---
 
 ## Reglas para las capturas
