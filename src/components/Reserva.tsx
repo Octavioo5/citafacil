@@ -7,6 +7,7 @@ import {
   type Servicio,
 } from '../lib/api'
 import { fechaLarga, hoyMazatlan, sumarDias } from '../lib/fecha'
+import { enlaceWhatsapp, mensajeConfirmacion } from '../lib/whatsapp'
 
 interface ReservaProps {
   servicio: Servicio | null
@@ -169,6 +170,8 @@ export default function Reserva({ servicio }: ReservaProps) {
   }
 
   if (creada) {
+    const enlace = enlaceWhatsapp(mensajeConfirmacion(creada))
+
     return (
       <div className="max-w-md rounded-2xl border border-verde/30 bg-white/80 p-6">
         <h2
@@ -196,10 +199,21 @@ export default function Reserva({ servicio }: ReservaProps) {
           Llega 5 minutos antes. Guarda tu código para consultar o cancelar.
         </p>
 
+        {enlace && (
+          <a
+            href={enlace}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-6 block w-full rounded-xl border border-verde px-4 py-3 text-center font-medium text-verde transition hover:bg-verde hover:text-white"
+          >
+            Enviar por WhatsApp
+          </a>
+        )}
+
         <button
           type="button"
           onClick={reservarOtra}
-          className="mt-6 w-full rounded-xl bg-terracota px-4 py-3 font-medium text-white transition hover:opacity-90"
+          className="mt-3 w-full rounded-xl bg-terracota px-4 py-3 font-medium text-white transition hover:opacity-90"
         >
           Reservar otra cita
         </button>

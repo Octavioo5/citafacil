@@ -31,7 +31,7 @@
 | E-10 | Comentario de revisión del líder | `e10-revision.png` | Hay revisión humana, no solo «done» |
 | E-11 | Solicitud de cambio CR-01 | `e11-cambio.png` | El cliente pidió y decidió |
 | E-12 | Rama y commits por ticket | `e12-git-log.png` | Trazabilidad |
-| E-13 | Pantalla funcionando (móvil) | `e13-reserva.png` | Producto real |
+| E-13 | Pantalla funcionando | `e13-reserva.jpg`, `e13-confirmacion.jpg`, `e13-consulta.jpg` (catálogo en `e13-catalogo.png`) | Formulario con rejilla de horas, confirmación con código y botón de WhatsApp, y consulta por código. Capturadas a 780 px de ancho desde el navegador real |
 
 ## Día 5 · Pruebas
 
