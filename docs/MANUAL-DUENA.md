@@ -100,5 +100,5 @@ cuando ella lo hace y no cuando se le explica.
 | 3 | Si algo falla | Toma una captura y la manda | ☐ |
 | — | **Cierre** | **Crea una cita real desde su celular** | ☐ |
 
-**Evidencia E-20:** captura de la dueña usando el panel en su teléfono.
-**Cierre real:** la cita que ella misma crea, vista en la agenda.
+**Evidencia de la capacitación:** queda registrada en este guion y en el acta; no se entrega como captura (E-20).
+**Cierre real:** la cita que ella misma crea, vista en la agenda (E-19).

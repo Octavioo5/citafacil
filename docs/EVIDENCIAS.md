@@ -11,7 +11,7 @@
 |---|---|---|---|
 | E-01 | Hermes instalado y respondiendo | `e01-hermes-version.png` | Terminal: `hermes --version` + un chat real |
 | E-02 | Linear conectado a Hermes | `e02-linear-conectado.png` | Chat: «connect Linear» + confirmación |
-| E-03 | Proyecto y backlog en Linear | `e03-tablero.png` | Tablero con las 18 tareas |
+| E-03 | Proyecto y backlog en Linear | `e03-tablero.png` | Tablero con las 19 tareas (18 en Done y la de CR-03 en Backlog) |
 | E-04 | Entrevista con el cliente | `e04-entrevista.md` | Notas con fecha y hora |
 | E-05 | Historias aprobadas | `e05-historias.png` | Linear con criterios de aceptación |
 
@@ -39,7 +39,7 @@
 |---|---|---|---|
 | E-14 | `npm test` en verde | `e14-tests.png` | 72 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos, reporte y datos iniciales). Las dos pruebas de la regla de las 2 horas se omiten cuando el reloj no permite comprobarla: «pass 71, skipped 1» por la mañana y «pass 70, skipped 2» después de las 17:00 |
 | E-15 | Bug B-01 reproducido y corregido | `e15-bug-antes.jpg`, `e15-bug-despues.jpg` | B-03 en vista de 390 px: con el teclado abierto el botón «Confirmar cita» quedaba fuera de la pantalla; ahora se queda fijo en el borde inferior |
-| E-16 | Checklist manual firmado | `e16-checklist.png` | Los cuatro casos de flujo (CP-17 a CP-20) ejecutados en el teléfono de la dueña y aprobados. Se firma en digital con `docs/para-firmar.html` (hoja 1 del PDF) después de publicar (CF-15) |
+| E-16 | Checklist manual | — | **No se entrega como imagen** por decisión del equipo. Los cuatro casos (CP-17 a CP-20) se ejecutaron y quedaron anotados en `docs/CHECKLIST-MANUAL.md`, con sus capturas en E-13 y E-19 |
 | E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba: `docs/04-PRUEBAS.md` §3 (historia ↔ caso) y §4 (caso ↔ prueba y resultado) |
 
 ## Día 6 · Implementación
@@ -49,7 +49,7 @@
 | E-18 | URL en producción con HTTPS | `e18-produccion.png` | Capturada el 14/12/2026 desde el teléfono: barra con `https://…onrender.com` y la portada de Salón Aurora con sus 5 servicios |
 | E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada desde el teléfono el 14/12/2026: Peinado el sáb 19 de dic a las 14:00, código **XJ5WCY** y botón «Enviar por WhatsApp» |
 | E-20 | Capacitación | — | **No se entrega** por decisión del equipo: la capacitación queda registrada en `docs/MANUAL-DUENA.md` y en los puntos 2 y 6 del acta (E-21) |
-| E-21 | Acta firmada | `e21-acta.png` y `e21b-acta.png` | `docs/ACTA-ENTREGA.md` firmada digitalmente por clienta y líder con `docs/para-firmar.html` (hojas 2 y 3 del PDF) |
+| E-21 | Acta de entrega | — | **No se entrega como imagen** por decisión del equipo. El acta completa está en `docs/ACTA-ENTREGA.md` (y su versión para firmar en `docs/para-firmar.html`) |
 | E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
 
 > **Respaldo de la demo:** `evidencias/demo/` guarda las capturas del producto en el
@@ -58,8 +58,10 @@
 > E-11, E-12) solo las puede tomar quien tenga esa sesión abierta; el inventario está
 > en `evidencias/demo/README.md`.
 >
-> **Entrega sin papel:** el checklist (E-16) y el acta (E-21) se firman en digital con
-> `docs/para-firmar.html` y se entregan como PDF/PNG. E-20 no se entrega (ver tabla).
+> **Entrega sin papel:** E-16, E-20 y E-21 no se entregan como imagen (decisión del
+> equipo). El checklist ejecutado vive en `docs/CHECKLIST-MANUAL.md` y el acta en
+> `docs/ACTA-ENTREGA.md`; `docs/para-firmar.html` queda como documento imprimible si
+> se pidiera. Las 19 evidencias restantes están en `evidencias/`.
 
 ---
 

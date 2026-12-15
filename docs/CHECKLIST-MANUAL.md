@@ -91,7 +91,7 @@ misma hora.
 ## Cierre
 
 - [x] Los cuatro casos pasan.
-- [x] Las capturas quedaron guardadas en `evidencias/` (E-16).
+- [x] Las capturas quedaron guardadas en `evidencias/` (E-13 y E-19).
 - [x] No queda ningún bug de severidad alta abierto.
 
 **Aprobado por la clienta**
