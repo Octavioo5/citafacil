@@ -82,7 +82,8 @@ capturas E-18/E-19, no como publicación definitiva.
 - [ ] `GET /api/servicios` devuelve 5 servicios.
 - [ ] La portada carga por HTTPS y el botón de WhatsApp abre el chat.
 - [ ] Reservar una cita de prueba funciona y devuelve código.
-- [ ] El panel sin clave responde `401`; con la clave, muestra la agenda.
+- [ ] `https://…/#panel` pide la clave; sin clave la API responde `401` y con la clave
+      muestra la agenda.
 - [ ] La misma cita aparece en la agenda y en el reporte.
 - [ ] El certificado HTTPS es válido (candado).
 
@@ -108,24 +109,15 @@ Horario: Lun–Sáb 09:00–19:00. Domingo cerrado. Comida 14:00–15:00 (bloque
 
 ## 6. Manual de la dueña (1 página)
 
-**Ver mi día**
-Entra a «Panel», escribe tu clave. Arriba ves la fecha, cuántas citas hay y cuánto vas a
-cobrar. La lista va en orden de hora.
-
-**Cancelar una cita**
-Busca la cita, pulsa «Cancelar». El horario se libera solo.
-
-**Marcar que ya atendiste**
-Pulsa el check. Si la clienta no llegó, marca «No asistió»: no cuenta como ingreso.
-
-**Bloquear mi comida**
-«+ Bloquear», elige 14:00 a 15:00. Ese rango deja de aparecer para las clientas.
-
-**Qué no tocar**
-No borres el archivo `citafacil.db` ni cambies los servicios sin avisar. No compartas tu
-clave del panel.
+El manual entregable vive en **`docs/MANUAL-DUENA.md`**: cómo entrar, ver el día, cambiar
+estados, bloquear, leer el reporte, lo que ven las clientas, las reglas que el sistema ya
+cuida y qué no hacer. Se escribe con las etiquetas reales de los botones («← Día
+anterior», «Horarios bloqueados», «Cobrado») para que la dueña reconozca la pantalla.
 
 ## 7. Capacitación (15 minutos, día 6)
+
+El guion con casillas está al final de `docs/MANUAL-DUENA.md`. Se hace con **el teléfono
+y la clave de la dueña**, y cada bloque se marca cuando **ella** lo hace:
 
 | Min | Tema | Práctica |
 |---|---|---|
@@ -135,16 +127,18 @@ clave del panel.
 | 3 | Qué hacer si algo falla | Guardar captura y avisar |
 
 Se cierra con una **cita real creada por Aurora** desde su celular. Esa es la prueba de
-que la implementación sirve.
+que la implementación sirve (evidencia E-20).
 
 ## 8. Acta de entrega
 
-Usar `docs/plantillas/acta-aceptacion.md`. Se firma el día 6 con:
+El acta llena y lista para firmar está en **`docs/ACTA-ENTREGA.md`** (la plantilla vacía
+sigue en `docs/plantillas/acta-aceptacion.md`). Se firma el día 6 con:
 
 - URL y credenciales entregadas.
 - Manual recibido.
 - Capacitación realizada.
-- Pendientes aceptados (correo automático, pagos, multipersonal).
+- Pendientes aceptados (correo automático, pagos, varias empleadas y disco temporal del
+  plan gratuito, ADR-008).
 
 ## 9. Retrospectiva
 
