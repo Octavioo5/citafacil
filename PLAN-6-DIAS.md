@@ -73,6 +73,7 @@
 
 - [ ] Desplegar (prompt 6) → **E-18**
 - [ ] Cargar datos reales y hacer una cita de prueba
+- [x] Manual de una página y acta listas (`docs/MANUAL-DUENA.md`, `docs/ACTA-ENTREGA.md`)
 - [ ] Capacitar a la dueña 15 min → **E-20**
 - [ ] Firmar acta → **E-21**
 - [ ] Ensayar la demo cronometrada (`docs/GUION-DEMO.md`)

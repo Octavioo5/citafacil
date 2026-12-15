@@ -61,9 +61,11 @@
 
 ## 4. Resultados de la ejecución
 
-**Automática — 14/12/2026.** `npm test`: 71 casos, 70 en verde y 1 omitido por la hora
-(la prueba *h* de disponibilidad solo corre cuando el reloj permite comprobar las 2 h de
-anticipación; no es un fallo). Los 16 CP tienen prueba que los cubre:
+**Automática — 14/12/2026.** `npm test`: 72 casos en total. Las dos pruebas que dependen
+del reloj (la *h* de disponibilidad y la 12 de citas, ambas de la regla de las 2 horas) se
+omiten cuando la hora no permite comprobar el caso: «pass 71, skipped 1» por la mañana y
+«pass 70, skipped 2» después de las 17:00. **No es un fallo.** La regla queda cubierta
+siempre por la prueba *l*, que usa valores fijos. Los 16 CP tienen prueba que los cubre:
 
 | Caso | Dónde vive | Resultado |
 |---|---|---|

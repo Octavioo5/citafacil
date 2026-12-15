@@ -17,11 +17,11 @@
 
 ## Día 2 · Diseño
 
-| # | Evidencia | Archivo |
-|---|---|---|
-| E-06 | Modelo de datos y diagrama | `e06-modelo.png` |
-| E-07 | Wireframes | `e07-wireframes.png` |
-| E-08 | ADRs revisados por el líder | `e08-adr.png` |
+| # | Evidencia | Archivo | Qué demuestra |
+|---|---|---|---|
+| E-06 | Modelo de datos y diagrama | `e06-modelo.png` | Tablas, relaciones y reglas del esquema (`server/schema.sql`) |
+| E-07 | Wireframes | `e07-wireframes.png` | Bocetos de catálogo, reserva, consulta y panel antes de programar |
+| E-08 | ADRs revisados por el líder | `e08-adr.png` | `docs/02-DISENO.md` §8 con ADR-001 a ADR-008 y el comentario del líder |
 
 ## Días 3–4 · Desarrollo
 
@@ -37,20 +37,20 @@
 
 | # | Evidencia | Archivo | Qué demuestra |
 |---|---|---|---|
-| E-14 | `npm test` en verde | `e14-tests.png` | 72 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos, reporte y datos iniciales): «pass 71, skipped 1» |
+| E-14 | `npm test` en verde | `e14-tests.png` | 72 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos, reporte y datos iniciales). Las dos pruebas de la regla de las 2 horas se omiten cuando el reloj no permite comprobarla: «pass 71, skipped 1» por la mañana y «pass 70, skipped 2» después de las 17:00 |
 | E-15 | Bug B-01 reproducido y corregido | `e15-bug-antes.jpg`, `e15-bug-despues.jpg` | B-03 en vista de 390 px: con el teclado abierto el botón «Confirmar cita» quedaba fuera de la pantalla; ahora se queda fijo en el borde inferior |
 | E-16 | Checklist manual firmado | `e16-checklist.png` | Los cuatro casos de flujo (CP-17 a CP-20) ejecutados en el teléfono de la dueña. El formato está en `docs/CHECKLIST-MANUAL.md`; se firma después de publicar (CF-15) |
 | E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba: `docs/04-PRUEBAS.md` §3 (historia ↔ caso) y §4 (caso ↔ prueba y resultado) |
 
 ## Día 6 · Implementación
 
-| # | Evidencia | Archivo |
-|---|---|---|
-| E-18 | URL en producción con HTTPS | `e18-produccion.png` |
-| E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` |
-| E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` |
-| E-21 | Acta firmada | `e21-acta.png` |
-| E-22 | Retrospectiva | `e22-retro.png` |
+| # | Evidencia | Archivo | Qué demuestra |
+|---|---|---|---|
+| E-18 | URL en producción con HTTPS | `e18-produccion.png` | Portada con candado y la barra `https://`, servicio despierto y 5 servicios en el catálogo |
+| E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada por la dueña desde su teléfono, con su código, vista después en la agenda |
+| E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` | La dueña usando el panel en su teléfono con el guion de 15 min de `docs/MANUAL-DUENA.md` |
+| E-21 | Acta firmada | `e21-acta.png` | `docs/ACTA-ENTREGA.md` impresa y firmada por clienta y líder |
+| E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
 
 ---
 
