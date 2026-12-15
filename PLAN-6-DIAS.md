@@ -35,6 +35,7 @@
 - [x] CF-06 Disponibilidad
 - [x] CF-07 Reservar (el más importante) — API y pantalla, merge `e05fcdc`
 - [x] CF-08 Código + WhatsApp — consulta, cancelación y `wa.me`, commit `e2242a8`
+- [x] CF-09 Panel del día — `#panel` con clave, agenda y resumen
 - [ ] CR-01 del cliente: domingos cerrados (CF-18)
 - [ ] Revisar cada ticket y mover a Done solo si cumple
 
