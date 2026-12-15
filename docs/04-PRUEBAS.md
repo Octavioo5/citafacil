@@ -69,9 +69,9 @@
 
 | ID | Día | Descripción | Severidad | Ticket | Estado | Cómo se verificó |
 |---|---|---|---|---|---|---|
-| B-01 | 5 | Un tinte de 90 min a las 10:00 no bloquea las 11:00 (solo compara la hora de inicio) | Alta | CF-14 | Abierto | CP-03 lo reproduce |
-| B-02 | 5 | El reporte no contaba «no asistió» | Media | CF-14 | Abierto | CP-19 |
-| B-03 | 5 | En celular el botón de confirmar quedaba debajo del teclado | Baja | CF-14 | Abierto | CP-17 |
+| B-01 | 5 | Un tinte de 90 min a las 10:00 no bloquea las 11:00 (solo compara la hora de inicio) | Alta | CF-14 | **Cerrado** | Prueba 11 de `tests/citas.test.ts`: 90 min a las 10:00 → 30 min a las 11:00 da 409 `HORARIO_OCUPADO`. Causa: comparaba la hora de inicio; ahora compara intervalos |
+| B-02 | 5 | El reporte no contaba «no asistió» | Media | CF-14 | **Cerrado** | Prueba 4 de `tests/admin-reporte.test.ts`: un día con 2 atendidas, 1 cancelada y 1 «no asistió» cuenta las cuatro y solo cobra las atendidas |
+| B-03 | 5 | En celular el botón de confirmar quedaba debajo del teclado | Baja | CF-14 | **Cerrado** | Vista de 390 px con alto útil de 420 px: el botón queda fijo abajo (`e15-bug-antes.jpg` / `e15-bug-despues.jpg`). Queda la comprobación en teléfono real (CP-17) |
 
 > B-01 es el bug estrella de la demo: nació de una prueba, no de una corazonada, y su
 > corrección se puede mostrar en vivo.
