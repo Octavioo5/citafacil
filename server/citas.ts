@@ -256,15 +256,31 @@ citasRouter.post('/citas', (req, res) => {
   const fin = inicio + servicio.duracion_min
   if (fin > CIERRE_MIN) {
     return res.status(400).json({
-      error: 'Ese horario no está disponible',
-      codigo: 'HORARIO_INVALIDO',
+      error: 'El servicio no cabe antes del cierre (19:00)',
+      codigo: 'FUERA_DE_HORARIO',
     })
   }
 
   const disponibilidad = calcularHoras(servicio, datos.fecha)
   if (disponibilidad.cerrado) {
+    if (disponibilidad.motivo === 'Domingo cerrado') {
+      return res.status(400).json({
+        error: 'El salón está cerrado los domingos',
+        codigo: 'DIA_CERRADO',
+      })
+    }
+
+    if (disponibilidad.motivo === 'Fuera del plazo de reserva') {
+      return res.status(400).json({
+        error: 'Esa fecha está fuera del plazo de reserva',
+        codigo: 'FECHA_INVALIDA',
+      })
+    }
+
     return res.status(400).json({
-      error: 'Ese horario no está disponible',
+      error: disponibilidad.motivo
+        ? `Ese día no está disponible: ${disponibilidad.motivo}`
+        : 'Ese horario no está disponible',
       codigo: 'HORARIO_INVALIDO',
     })
   }
@@ -275,8 +291,8 @@ citasRouter.post('/citas', (req, res) => {
     inicio < minutosAhoraLocal() + 120
   ) {
     return res.status(400).json({
-      error: 'Ese horario no está disponible',
-      codigo: 'HORARIO_INVALIDO',
+      error: 'Faltan menos de 2 horas para esa cita',
+      codigo: 'MUY_PRONTO',
     })
   }
 

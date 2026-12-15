@@ -125,6 +125,20 @@ UTC. El negocio es de una sola ciudad y evita el error clásico de “la cita sa
 **Errores:** siempre `{ "error": "mensaje en español", "codigo": "MAQUINA_LEGIBLE" }`.
 El 409 por horario ocupado es un caso **esperado**, no una excepción.
 
+Códigos de `POST /api/citas`, para que el mensaje diga **por qué** y no un
+«no disponible» genérico:
+
+| Código | HTTP | Cuándo |
+|---|---|---|
+| `DATOS_INVALIDOS` | 400 | Falta un campo, nombre corto, teléfono mal o aviso no aceptado |
+| `HORARIO_INVALIDO` | 400 | Hora fuera de la rejilla de 30 min, o día cerrado por bloqueo |
+| `DIA_CERRADO` | 400 | Domingo |
+| `FECHA_INVALIDA` | 400 | Fecha pasada o a más de 30 días |
+| `FUERA_DE_HORARIO` | 400 | El servicio no termina antes de las 19:00 |
+| `MUY_PRONTO` | 400 | Hoy con menos de 2 horas de anticipación |
+| `SERVICIO_NO_ENCONTRADO` | 404 | Servicio inactivo o inexistente |
+| `HORARIO_OCUPADO` | 409 | Traslape con otra cita; incluye `horas_alternas` |
+
 **Administración:** cabecera `X-Admin-Token` comparada con `ADMIN_TOKEN` del `.env`.
 Es suficiente para el alcance; se anota como deuda técnica en ADR-004.
 
