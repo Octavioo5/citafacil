@@ -16,9 +16,9 @@
 
 | Elemento | Estado | Dónde |
 |---|---|---|
-| Sitio público de reservas | Publicado | URL: `https://______________` |
-| Panel de administración | Funcionando | `https://______________/#panel` — clave entregada en el gestor de contraseñas |
-| Código fuente completo | Entregado | Repositorio: `______________` |
+| Sitio público de reservas | Publicado | URL: `https://citafacil-ojkm.onrender.com` |
+| Panel de administración | Funcionando | `https://citafacil-ojkm.onrender.com/#panel` — clave entregada en el gestor de contraseñas |
+| Código fuente completo | Entregado | Repositorio: `https://github.com/Octavioo5/citafacil` |
 | Manual de la dueña (1 página) | Entregado y explicado | `docs/MANUAL-DUENA.md` |
 | Capacitación de 15 min | Realizada | Guion y registro en `docs/MANUAL-DUENA.md` |
 | Base de datos inicial | Cargada | 5 servicios (Corte, Peinado, Uñas, Facial, Tinte) y horario 09:00–19:00, domingo cerrado |

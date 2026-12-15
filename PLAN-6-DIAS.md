@@ -71,7 +71,7 @@
 
 ## Día 6 · Implementación y demo
 
-- [ ] Desplegar (prompt 6) → **E-18**
+- [x] Desplegar → `https://citafacil-ojkm.onrender.com` (hecho el 14/12/2026; falta la captura **E-18**)
 - [ ] Cargar datos reales y hacer una cita de prueba
 - [x] Manual de una página y acta listas (`docs/MANUAL-DUENA.md`, `docs/ACTA-ENTREGA.md`)
 - [ ] Capacitar a la dueña 15 min → **E-20**
