@@ -62,10 +62,12 @@ Render da HTTPS y despliegue desde Git sin tarjeta. El plano está en `render.ya
 5. **Entregar la clave.** Copiar `ADMIN_TOKEN` desde *Environment* de Render al gestor
    de contraseñas de la clienta. No se pega en el chat ni en el repositorio.
 
-> **Disco efímero:** al redesplegar, el archivo `server/data/citafacil.db` puede
-> reiniciarse. El servidor vuelve a sembrar los servicios y el horario, pero **se
-> pierden las citas**. Para la demo se acepta y se respalda antes de cada despliegue;
-> para uso real se contrata un disco persistente o se pasa a PostgreSQL (ADR-008).
+> **Disco efímero (comprobado el 14/12/2026):** al redesplegar, el archivo
+> `server/data/citafacil.db` se reinicia. El servidor vuelve a sembrar los servicios y
+> el horario, pero **se pierden las citas**. Ocurrió de verdad: un `push` a `master`
+> disparó un redespliegue y la cita real `XJ5WCY` desapareció (`404`). Para la demo:
+> no subir cambios después de crear los datos, o crearlos la misma mañana; para uso
+> real se contrata un disco persistente o se pasa a PostgreSQL (ADR-008).
 
 ### 3.2 Alternativa temporal: túnel HTTPS
 
