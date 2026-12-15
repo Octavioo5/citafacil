@@ -37,7 +37,7 @@
 
 | # | Evidencia | Archivo | Qué demuestra |
 |---|---|---|---|
-| E-14 | `npm test` en verde | `e14-tests.png` | 65 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos y reporte): «pass 64, skipped 1» |
+| E-14 | `npm test` en verde | `e14-tests.png` | 68 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos y reporte): «pass 67, skipped 1» |
 | E-15 | Bug B-01 reproducido y corregido | `e15-bug.png` | Ciclo de corrección |
 | E-16 | Checklist manual firmado | `e16-checklist.png` | Aceptación del cliente |
 | E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba |

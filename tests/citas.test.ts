@@ -6,6 +6,9 @@ process.env.NODE_ENV = 'test'
 
 const { app } = await import('../server/index.ts')
 const { db } = await import('../server/db.ts')
+const { getFechaLocalMazatlan, minutosAhoraLocal } = await import(
+  '../server/disponibilidad.ts'
+)
 
 const s30 = db
   .prepare('SELECT id FROM servicios WHERE duracion_min = 30 AND activo = 1 LIMIT 1')
@@ -198,12 +201,12 @@ test('5) Hora fuera de la rejilla (10:15) → 400 HORARIO_INVALIDO', async () =>
 })
 
 // 6. Domingo
-test('6) Domingo → 400 HORARIO_INVALIDO', async () => {
+test('6) Domingo → 400 DIA_CERRADO', async () => {
   limpiar(DOMINGO)
 
   const res = await reservar({ servicio_id: s30.id, fecha: DOMINGO, hora: '10:00' })
   assert.equal(res.status, 400)
-  assert.equal(res.body.codigo, 'HORARIO_INVALIDO')
+  assert.equal(res.body.codigo, 'DIA_CERRADO')
 })
 
 // 7. Cita cancelada no bloquea
@@ -223,13 +226,13 @@ test('7) Una cita cancelada en esa hora no bloquea → 201', async () => {
 })
 
 // 8. No cabe antes del cierre
-test('8) Servicio de 90 min a las 18:00 → 400 HORARIO_INVALIDO', async () => {
+test('8) Servicio de 90 min a las 18:00 → 400 FUERA_DE_HORARIO', async () => {
   const fecha = FECHAS[6]
   limpiar(fecha)
 
   const res = await reservar({ servicio_id: s90.id, fecha, hora: '18:00' })
   assert.equal(res.status, 400)
-  assert.equal(res.body.codigo, 'HORARIO_INVALIDO')
+  assert.equal(res.body.codigo, 'FUERA_DE_HORARIO')
 })
 
 // 9. Servicio inexistente
@@ -240,10 +243,60 @@ test('9) Servicio inexistente → 404 SERVICIO_NO_ENCONTRADO', async () => {
 })
 
 // 10. Fecha fuera del plazo
-test('10) Fecha pasada → 400 HORARIO_INVALIDO', async () => {
+test('10) Fecha pasada → 400 FECHA_INVALIDA', async () => {
   const res = await reservar({ servicio_id: s30.id, fecha: fechaOffset(-1), hora: '10:00' })
   assert.equal(res.status, 400)
-  assert.equal(res.body.codigo, 'HORARIO_INVALIDO')
+  assert.equal(res.body.codigo, 'FECHA_INVALIDA')
+})
+
+// 11. Regresión B-01: un servicio largo no deja entrar al corto en medio
+test('11) B-01: cita de 90 min a las 10:00 → 30 min a las 11:00 da 409', async () => {
+  const fecha = FECHAS[8]
+  limpiar(fecha)
+
+  const larga = await reservar({ servicio_id: s90.id, fecha, hora: '10:00' })
+  assert.equal(larga.status, 201)
+
+  const corta = await reservar({ servicio_id: s30.id, fecha, hora: '11:00' })
+  assert.equal(corta.status, 409)
+  assert.equal(corta.body.codigo, 'HORARIO_OCUPADO')
+  assert.ok(Array.isArray(corta.body.horas_alternas))
+})
+
+// 12. Anticipación mínima (CP-11), solo si el reloj permite la prueba
+test('12) Hoy con menos de 2 horas → 400 MUY_PRONTO', async (t) => {
+  const hoy = getFechaLocalMazatlan()
+  const ahora = minutosAhoraLocal()
+  const propuesta = Math.ceil((ahora + 30) / 30) * 30
+
+  if (
+    diaSemana(hoy) === 0 ||
+    propuesta < 540 ||
+    propuesta + 30 > 1140 ||
+    propuesta >= ahora + 120
+  ) {
+    t.skip('Fuera del horario que permite probar la anticipación de 2 h')
+    return
+  }
+
+  const hora = `${String(Math.floor(propuesta / 60)).padStart(2, '0')}:${String(
+    propuesta % 60,
+  ).padStart(2, '0')}`
+
+  const res = await reservar({ servicio_id: s30.id, fecha: hoy, hora })
+  assert.equal(res.status, 400)
+  assert.equal(res.body.codigo, 'MUY_PRONTO')
+})
+
+// 13. Cuerpo ilegible: es error de quien llama, no del servidor
+test('13) JSON malformado → 400 DATOS_INVALIDOS (no 500)', async () => {
+  const res = await request(app)
+    .post('/api/citas')
+    .set('Content-Type', 'application/json')
+    .send('{"servicio_id":')
+
+  assert.equal(res.status, 400)
+  assert.equal(res.body.codigo, 'DATOS_INVALIDOS')
 })
 
 after(() => {
