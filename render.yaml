@@ -16,6 +16,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 24
+      # Número público del salón (ADR-005). Va dentro del bundle del navegador:
+      # no es secreto. Si falta, el botón «Enviar por WhatsApp» no se muestra.
+      - key: VITE_WHATSAPP_SALON
+        value: "526675773039"
       # Render genera una cadena larga y la guarda fuera del repositorio.
       # Para entregarla a la dueña, cópiala desde el panel de Render.
       - key: ADMIN_TOKEN

@@ -52,6 +52,8 @@ Render da HTTPS y despliegue desde Git sin tarjeta. El plano está en `render.ya
    - `tsx` (lo que usa `npm start`) está en `dependencies`, no en desarrollo, para que el
      arranque no dependa de nada que se recorte en producción.
    - No se define `NODE_ENV`: la app no lo necesita (sirve `dist/` si existe).
+   - `VITE_WHATSAPP_SALON` (`526675773039`) va en el plano porque el `.env` no se sube
+     al repo. Es un número público, no un secreto; sin él, el botón de WhatsApp no sale.
 3. **Esperar el primer despliegue** y abrir la URL `https://citafacil.onrender.com`
    (el nombre puede variar). El plan gratuito duerme el servicio tras unos minutos sin
    uso: la primera visita tarda ~30 s en despertar.
