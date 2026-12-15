@@ -73,6 +73,20 @@ export function minutosAhoraLocal(): number {
   return horas * 60 + minutos
 }
 
+/**
+ * Regla de anticipación: si la cita es hoy, debe empezar al menos 2 horas
+ * después de ahora. Recibe el «ahora» por parámetro para poder probarla con
+ * valores fijos, sin depender del reloj ni de la hora en que corre `npm test`.
+ */
+export function cumpleAnticipacion(
+  fecha: string,
+  inicio: number,
+  hoy: string,
+  minutosAhora: number,
+): boolean {
+  return fecha !== hoy || inicio >= minutosAhora + 120
+}
+
 function minutosAHora(min: number): string {
   const h = Math.floor(min / 60)
   const m = min % 60

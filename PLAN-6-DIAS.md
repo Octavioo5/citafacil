@@ -59,10 +59,10 @@
 
 ## Día 5 · Pruebas
 
-- [ ] Escribir y correr CP-01 a CP-16 (prompt 4) → **E-14**
+- [x] Escribir y correr CP-01 a CP-16 (prompt 4) → **E-14**
 - [ ] Ejecutar CP-17 a CP-20 en celular
 - [x] Registrar bugs y corregir B-01…B-03 (prompt 5) → **E-15**
-- [ ] Llenar matriz de trazabilidad → **E-16**, **E-17**
+- [x] Llenar matriz de trazabilidad → **E-16**, **E-17**
 - [ ] Cero bugs altos abiertos
 
 **Cierre del día:** `npm test` en verde y checklist firmado.
