@@ -450,6 +450,123 @@ comenta en Linear CF-08 y NO hagas merge.
 
 ---
 
+## 2.6 · CF-09 parte A: agenda del día (servidor)
+
+```
+Trabaja el ticket CF-09 de Linear ("Agenda del día (panel)"), SOLO el servidor.
+Ya estás en la rama feature/CF-09-panel. No la cambies y no hagas merge.
+PROHIBIDO tocar src/. No añadas dependencias.
+
+Archivo 1 — server/admin.ts (nuevo, completo)
+
+  import { Router } from 'express'
+  import { db } from './db.ts'
+  import { requiereAdmin } from './auth.ts'
+
+  export const adminRouter = Router()
+
+  adminRouter.get('/admin/citas', requiereAdmin, (req, res) => { ... })
+
+Reglas del endpoint:
+- `fecha` llega en la query. Sin fecha → usar la fecha de HOY en hora de Culiacán
+  (reutiliza getFechaLocalMazatlan de server/disponibilidad.ts, no la reimplementes).
+- Formato distinto de YYYY-MM-DD o fecha inexistente → 400
+  { error: 'La fecha no es válida', codigo: 'FECHA_INVALIDA' }.
+- Citas del día ordenadas por hora ASC:
+  SELECT c.id, c.codigo, c.hora, c.duracion_min, c.cliente_nombre, c.cliente_telefono,
+         c.notas, c.estado, s.id AS servicio_id, s.nombre AS servicio_nombre,
+         s.precio AS servicio_precio
+  FROM citas c JOIN servicios s ON s.id = c.servicio_id
+  WHERE c.fecha = ? ORDER BY c.hora ASC
+- Resumen calculado en JS sobre esa misma lista (no otra consulta):
+  total, pendientes, confirmadas, atendidas, canceladas, no_asistio,
+  ingreso_estimado = suma de servicio_precio de las citas en estado
+  'pendiente', 'confirmada' o 'atendida'  (las canceladas y las no_asistio NO suman).
+- 200 con este cuerpo exacto:
+  { fecha,
+    resumen: { total, pendientes, confirmadas, atendidas, canceladas, no_asistio,
+               ingreso_estimado },
+    citas: [ { id, codigo, hora, duracion_min, cliente_nombre, cliente_telefono,
+               notas, estado,
+               servicio: { id, nombre, precio } } ] }
+- Sin citas ese día → 200 con `citas: []` y todos los contadores en 0.
+- Sin cabecera X-Admin-Token o con una distinta de ADMIN_TOKEN → 401
+  { error: 'No autorizado', codigo: 'NO_AUTORIZADO' } (ya lo hace requiereAdmin).
+
+Archivo 2 — server/index.ts (modificar)
+  import { adminRouter } from './admin.ts'
+  app.use('/api', adminRouter)          // junto a los otros routers
+
+Archivo 3 — tests/admin-citas.test.ts (nuevo)
+Copia el patrón de tests/citas.test.ts (imports dinámicos con NODE_ENV=test,
+fechas con offset +10 en adelante, limpieza en cada prueba y en `after`).
+En cada prueba define process.env.ADMIN_TOKEN = 'clave-de-prueba' ANTES de importar
+server/index.ts, y manda la cabecera con .set('X-Admin-Token', 'clave-de-prueba').
+
+1. Sin cabecera → 401 NO_AUTORIZADO.
+2. Cabecera con otra clave → 401.
+3. Tres citas insertadas a las 09:00, 11:00 y 10:00 → llegan ordenadas 09:00, 10:00, 11:00
+   con nombre, teléfono, servicio y estado.
+4. Resumen: 4 citas (pendiente $250, confirmada $300, cancelada $900, no_asistio $250)
+   → total 4, pendientes 1, confirmadas 1, canceladas 1, no_asistio 1,
+     ingreso_estimado 550 (solo la pendiente y la confirmada).
+5. `fecha=2026-13-45` y `fecha=mañana` → 400 FECHA_INVALIDA.
+6. Día sin citas → 200, citas vacías y todos los contadores en 0.
+7. Sin `fecha` en la query → 200 y devuelve el día de hoy (comprueba que `fecha`
+   es igual a la de hoy en Culiacán, sin depender de la zona horaria del equipo).
+
+Al terminar: npm.cmd test y npm.cmd run build, pega la salida,
+comenta en Linear CF-09 y NO hagas merge.
+```
+
+---
+
+## 2.7 · CF-09 parte B: pantalla del panel (protegida con clave)
+
+```
+Parte B del ticket CF-09. Rama feature/CF-09-panel. PROHIBIDO tocar server/.
+No añadas dependencias. No metas la clave del panel en el código ni en VITE_*.
+
+Archivo 1 — src/lib/api.ts (añadir)
+
+  export interface CitaAgenda { id: number; codigo: string; hora: string;
+    duracion_min: number; cliente_nombre: string; cliente_telefono: string;
+    notas: string | null; estado: EstadoCita;
+    servicio: { id: number; nombre: string; precio: number } }
+  export interface ResumenDia { total: number; pendientes: number; confirmadas: number;
+    atendidas: number; canceladas: number; no_asistio: number; ingreso_estimado: number }
+  export interface AgendaDia { fecha: string; resumen: ResumenDia; citas: CitaAgenda[] }
+  getAgenda(fecha: string, token: string): Promise<AgendaDia>
+  // GET /api/admin/citas?fecha=... con cabecera { 'X-Admin-Token': token }
+
+Archivo 2 — src/components/Panel.tsx (nuevo)
+
+- La clave NO viaja en el bundle: un campo «Clave del panel» (type="password") y el
+  botón «Entrar». Al entrar bien se guarda en `sessionStorage` con la clave
+  `citafacil-admin` y se carga la agenda. Al abrir, si ya hay clave guardada, se usa
+  directamente.
+- 401: mensaje «Esa clave no es correcta» y se borra la clave guardada.
+- Cabecera del panel: «Hoy · {fechaLarga}» con botones «← Día anterior»,
+  «Día siguiente →» y un input type="date" para saltar a una fecha.
+- Línea de resumen: «{total} citas · {atendidas} atendidas · ${ingreso_estimado} estimado».
+- Tabla (o lista en móvil) ordenada por hora con: hora, clienta, servicio, teléfono
+  (enlace `tel:`), estado con la misma etiqueta de color que ConsultaCita.
+- Día sin citas: «No hay citas ese día».
+- Botón «Salir» que borra la clave de sessionStorage y vuelve al formulario.
+- No uses window.confirm ni alert. Sin console.log.
+
+Archivo 3 — src/App.tsx (modificar)
+- Enrutado mínimo por hash: si `location.hash === '#panel'`, la página muestra la
+  cabecera y <Panel /> y NO las secciones públicas. Escucha `hashchange` para cambiar
+  sin recargar. En cualquier otro hash, el sitio público como hasta ahora.
+- Si `#panel` no está en el hash, nada cambia.
+
+Al terminar: npm.cmd run typecheck y npm.cmd run build, pega la salida,
+comenta en Linear CF-09 y NO hagas merge.
+```
+
+---
+
 ## 3 · Corregir según la revisión
 
 ```

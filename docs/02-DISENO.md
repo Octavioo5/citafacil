@@ -228,6 +228,25 @@ el botón «Enviar por WhatsApp» **no se muestra**; nunca se inventa un número
 nuevo `build`. La clienta entregó el número el 14/12/2026 (`526675773039`) y ya está
 configurado en el `.env` local.
 
+### ADR-006 · La clave del panel se escribe en la pantalla, no viaja en el código
+**Contexto:** el panel de la dueña necesita `X-Admin-Token`, pero todo lo que empieza
+con `VITE_` acaba dentro del JavaScript público: cualquiera podría abrir el panel.
+**Decisión:** el panel vive en `#panel`, pide la clave en un campo `password` y la
+guarda en `sessionStorage` (se borra al cerrar la pestaña). La clave real solo existe
+en el `.env` del servidor.
+**Consecuencia:** la dueña escribe su clave una vez por sesión. Si se olvida, se cambia
+`ADMIN_TOKEN` en el `.env` y se reinicia. Es la misma deuda técnica de ADR-004: sin
+usuarios ni roles, una sola clave compartida.
+
+### ADR-007 · Dos ingresos distintos, con nombres distintos
+**Contexto:** la agenda (CF-09) pide «ingreso estimado» y el reporte (CF-12) pide sumar
+solo las atendidas; si se llaman igual, los números no cuadrarán y parecerá un error.
+**Decisión:** la agenda devuelve `ingreso_estimado` = citas **pendientes +
+confirmadas + atendidas** (lo que va a entrar). El reporte de CF-12 añadirá
+`ingreso_cobrado` = solo **atendidas**.
+**Consecuencia:** dos cifras con nombre propio. Se explican en pantalla con una línea
+de texto para que la dueña no las confunda.
+
 ## 9. Definition of Done
 
 Un ticket está terminado cuando:
