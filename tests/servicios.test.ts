@@ -36,6 +36,32 @@ test('GET /api/servicios responde 200 con una lista', async () => {
   assert.ok(Array.isArray(res.body))
 })
 
+test('el seed es idempotente: dos ejecuciones dejan los 5 servicios y el horario', async () => {
+  const { sembrarDatosIniciales } = await import('../server/datos-iniciales.ts')
+
+  sembrarDatosIniciales()
+  sembrarDatosIniciales()
+
+  const filas = db
+    .prepare(
+      `SELECT slug, COUNT(*) AS veces FROM servicios
+       WHERE slug IN ('corte', 'peinado', 'unas', 'facial', 'tinte')
+       GROUP BY slug`,
+    )
+    .all() as unknown as Array<{ slug: string; veces: number }>
+
+  assert.equal(filas.length, 5)
+  for (const fila of filas) {
+    assert.equal(fila.veces, 1, `el servicio ${fila.slug} no se duplica`)
+  }
+
+  const cierre = db
+    .prepare("SELECT valor FROM ajustes WHERE clave = 'horario_cierre'")
+    .get() as { valor: string }
+
+  assert.equal(cierre.valor, '19:00')
+})
+
 test('devuelve solo los servicios activos, con la forma esperada', async () => {
   const res = await request(app).get('/api/servicios')
   const servicios = res.body as ServicioApi[]

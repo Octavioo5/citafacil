@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import './db.ts'
+import { asegurarDatosIniciales } from './datos-iniciales.ts'
 import { serviciosRouter } from './servicios.ts'
 import { disponibilidadRouter } from './disponibilidad.ts'
 import { citasRouter } from './citas.ts'
@@ -13,6 +14,9 @@ try {
 } catch {
   // .env es opcional en desarrollo
 }
+
+// Si el disco llega vacío (plan gratuito al redesplegar), carga los datos base.
+asegurarDatosIniciales()
 
 export const app = express()
 app.use(express.json({ limit: '100kb' }))
