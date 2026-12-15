@@ -1,9 +1,12 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import {
   ApiError,
+  borrarBloqueo,
   cambiarEstado,
+  crearBloqueo,
   getAgenda,
   type AgendaDia,
+  type Bloqueo,
   type CitaAgenda,
   type EstadoCita,
 } from '../lib/api'
@@ -45,6 +48,12 @@ export default function Panel() {
   const [errorFila, setErrorFila] = useState<{ id: number; mensaje: string } | null>(null)
   const [cancelando, setCancelando] = useState<CancelacionPendiente | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [bloqueoInicio, setBloqueoInicio] = useState('14:00')
+  const [bloqueoFin, setBloqueoFin] = useState('15:00')
+  const [bloqueoMotivo, setBloqueoMotivo] = useState('')
+  const [bloqueoTodoDia, setBloqueoTodoDia] = useState(false)
+  const [guardandoBloqueo, setGuardandoBloqueo] = useState(false)
+  const [errorBloqueo, setErrorBloqueo] = useState<string | null>(null)
 
   const cargar = useCallback(
     async (claveUsar: string, dia: string, silencioso = false) => {
@@ -84,6 +93,7 @@ export default function Panel() {
     setCancelando(null)
     setErrorFila(null)
     setAviso(null)
+    setErrorBloqueo(null)
   }
 
   function entrar(evento: React.FormEvent<HTMLFormElement>) {
@@ -161,6 +171,55 @@ export default function Panel() {
 
     setCancelando(null)
     void aplicar(cita, estado)
+  }
+
+  async function agregarBloqueo(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setGuardandoBloqueo(true)
+    setErrorBloqueo(null)
+    setAviso(null)
+
+    try {
+      await crearBloqueo(
+        {
+          fecha,
+          hora_inicio: bloqueoTodoDia ? '09:00' : bloqueoInicio,
+          hora_fin: bloqueoTodoDia ? '19:00' : bloqueoFin,
+          motivo: bloqueoMotivo.trim() || undefined,
+        },
+        clave,
+      )
+
+      if (await cargar(clave, fecha, true)) {
+        setAviso('Horario bloqueado')
+        setBloqueoMotivo('')
+      }
+    } catch (fallo) {
+      setErrorBloqueo(
+        fallo instanceof ApiError
+          ? fallo.message
+          : 'No pudimos guardar el bloqueo. Revisa tu conexión.',
+      )
+    } finally {
+      setGuardandoBloqueo(false)
+    }
+  }
+
+  async function quitarBloqueo(bloqueo: Bloqueo) {
+    setErrorBloqueo(null)
+    setAviso(null)
+
+    try {
+      await borrarBloqueo(bloqueo.id, clave)
+
+      if (await cargar(clave, fecha, true)) setAviso('Bloqueo quitado')
+    } catch (fallo) {
+      setErrorBloqueo(
+        fallo instanceof ApiError
+          ? fallo.message
+          : 'No pudimos quitar el bloqueo. Revisa tu conexión.',
+      )
+    }
   }
 
   if (!clave) {
@@ -270,6 +329,119 @@ export default function Panel() {
 
         {aviso && <p className="mt-2 text-sm text-verde">{aviso}</p>}
       </div>
+
+      {!cargando && !error && agenda && (
+        <section
+          aria-labelledby="bloqueos-titulo"
+          className="mt-6 rounded-2xl border border-arena-2 bg-white/70 p-4"
+        >
+          <h3 id="bloqueos-titulo" className="text-sm font-semibold text-tinta">
+            Horarios bloqueados
+          </h3>
+
+          {agenda.bloqueos.length === 0 ? (
+            <p className="mt-1 text-sm text-tinta/60">Sin bloqueos este día.</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {agenda.bloqueos.map((bloqueo) => (
+                <li
+                  key={bloqueo.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-arena-2/40 px-3 py-2 text-sm"
+                >
+                  <span>
+                    <span className="font-mono">
+                      {bloqueo.hora_inicio}–{bloqueo.hora_fin}
+                    </span>
+                    {bloqueo.motivo && (
+                      <span className="ml-2 text-tinta/70">{bloqueo.motivo}</span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void quitarBloqueo(bloqueo)}
+                    className="text-xs font-medium text-terracota underline-offset-4 hover:underline"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <form
+            onSubmit={(evento) => void agregarBloqueo(evento)}
+            className="mt-3 flex flex-wrap items-end gap-2"
+          >
+            <div>
+              <label htmlFor="bloqueo-inicio" className="block text-xs text-tinta/60">
+                Desde
+              </label>
+              <input
+                id="bloqueo-inicio"
+                type="time"
+                step={1800}
+                value={bloqueoTodoDia ? '09:00' : bloqueoInicio}
+                disabled={bloqueoTodoDia}
+                onChange={(evento) => setBloqueoInicio(evento.target.value)}
+                className="mt-1 rounded-lg border border-arena-2 bg-white/70 px-2 py-1 text-sm disabled:opacity-60"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="bloqueo-fin" className="block text-xs text-tinta/60">
+                Hasta
+              </label>
+              <input
+                id="bloqueo-fin"
+                type="time"
+                step={1800}
+                value={bloqueoTodoDia ? '19:00' : bloqueoFin}
+                disabled={bloqueoTodoDia}
+                onChange={(evento) => setBloqueoFin(evento.target.value)}
+                className="mt-1 rounded-lg border border-arena-2 bg-white/70 px-2 py-1 text-sm disabled:opacity-60"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <label htmlFor="bloqueo-motivo" className="block text-xs text-tinta/60">
+                Motivo (opcional)
+              </label>
+              <input
+                id="bloqueo-motivo"
+                type="text"
+                maxLength={60}
+                value={bloqueoMotivo}
+                placeholder="Comida, descanso…"
+                onChange={(evento) => setBloqueoMotivo(evento.target.value)}
+                className="mt-1 w-full rounded-lg border border-arena-2 bg-white/70 px-2 py-1 text-sm"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 pb-1 text-xs text-tinta/80">
+              <input
+                type="checkbox"
+                checked={bloqueoTodoDia}
+                onChange={(evento) => setBloqueoTodoDia(evento.target.checked)}
+              />
+              Todo el día
+            </label>
+
+            <button
+              type="submit"
+              disabled={guardandoBloqueo}
+              className="rounded-lg bg-terracota px-3 py-2 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+            >
+              {guardandoBloqueo ? 'Bloqueando…' : 'Bloquear'}
+            </button>
+          </form>
+
+          {errorBloqueo && (
+            <p role="alert" className="mt-2 text-xs text-terracota">
+              {errorBloqueo}
+            </p>
+          )}
+        </section>
+      )}
 
       {!cargando && !error && agenda && agenda.citas.length === 0 && (
         <p className="mt-6 rounded-2xl border border-arena-2 bg-white/70 px-4 py-6 text-sm text-tinta/70">
