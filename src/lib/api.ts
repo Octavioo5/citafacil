@@ -125,3 +125,38 @@ export async function cancelarCita(codigo: string): Promise<CitaDetalle> {
   })
   return leerJson<CitaDetalle>(res)
 }
+
+export interface CitaAgenda {
+  id: number
+  codigo: string
+  hora: string
+  duracion_min: number
+  cliente_nombre: string
+  cliente_telefono: string
+  notas: string | null
+  estado: EstadoCita
+  servicio: { id: number; nombre: string; precio: number }
+}
+
+export interface ResumenDia {
+  total: number
+  pendientes: number
+  confirmadas: number
+  atendidas: number
+  canceladas: number
+  no_asistio: number
+  ingreso_estimado: number
+}
+
+export interface AgendaDia {
+  fecha: string
+  resumen: ResumenDia
+  citas: CitaAgenda[]
+}
+
+export async function getAgenda(fecha: string, token: string): Promise<AgendaDia> {
+  const res = await fetch(`/api/admin/citas?fecha=${encodeURIComponent(fecha)}`, {
+    headers: { 'X-Admin-Token': token },
+  })
+  return leerJson<AgendaDia>(res)
+}

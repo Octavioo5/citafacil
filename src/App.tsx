@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Catalogo from './components/Catalogo'
 import ConsultaCita from './components/ConsultaCita'
+import Panel from './components/Panel'
 import Reserva from './components/Reserva'
 import { getServicios, type Servicio } from './lib/api'
 
@@ -9,10 +10,22 @@ export default function App() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(false)
   const [servicioElegido, setServicioElegido] = useState<Servicio | null>(null)
+  const [esPanel, setEsPanel] = useState(() => window.location.hash === '#panel')
 
   const refReserva = useRef<HTMLElement>(null)
 
   useEffect(() => {
+    function alCambiarHash() {
+      setEsPanel(window.location.hash === '#panel')
+    }
+
+    window.addEventListener('hashchange', alCambiarHash)
+    return () => window.removeEventListener('hashchange', alCambiarHash)
+  }, [])
+
+  useEffect(() => {
+    if (esPanel) return
+
     let vigente = true
 
     getServicios()
@@ -31,7 +44,7 @@ export default function App() {
     return () => {
       vigente = false
     }
-  }, [])
+  }, [esPanel])
 
   function elegirServicio(servicio: Servicio) {
     setServicioElegido(servicio)
@@ -50,7 +63,21 @@ export default function App() {
         </p>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-16">
+      <main className="mx-auto max-w-3xl px-6 py-12">
+        {esPanel ? (
+          <>
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-terracota">
+              Panel
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">
+              Agenda del día
+            </h1>
+            <div className="mt-8">
+              <Panel />
+            </div>
+          </>
+        ) : (
+          <>
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-terracota">
           CitaFácil
         </p>
@@ -116,6 +143,8 @@ export default function App() {
             <ConsultaCita />
           </div>
         </section>
+          </>
+        )}
       </main>
     </div>
   )
