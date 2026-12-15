@@ -153,7 +153,11 @@ técnico del 14/12/2026). El tiempo del bloque se va en explicar, no en esperar.
 ## Antes de presentar
 
 - [ ] `npm test` y `npm run build` en verde.
-- [ ] Servidor despierto y **una cita de demostración ya creada** (por si el wifi del aula falla).
+- [ ] Servidor despierto (entrar 2 minutos antes; el plan gratuito tarda ~30 s en
+      despertar).
+- [ ] **Si la demo es en producción, crear la cita durante la demo, no antes.** El plan
+      gratuito de Render borra la base al dormirse el servicio (comprobado el
+      14/12/2026), así que una cita «preparada» puede desaparecer. En local no pasa.
 - [ ] Base con datos creíbles; borrar todo lo que diga «Prueba» o «Ensayo».
 - [ ] Cerrar pestañas personales, notificaciones y el correo.
 - [ ] Tener `evidencias/demo/` abierto en otra ventana.
