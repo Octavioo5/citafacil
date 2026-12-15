@@ -84,7 +84,7 @@ test('3) Día sin citas → todo en cero', async () => {
   assert.deepEqual(res.body.por_servicio, [])
 })
 
-test('4) Totales por estado e ingreso cobrado solo con las atendidas', async () => {
+test('4) B-02: totales por estado e ingreso cobrado solo con las atendidas', async () => {
   limpiar()
   insertar('R1', '09:00', 'pendiente')
   insertar('R2', '09:30', 'confirmada')

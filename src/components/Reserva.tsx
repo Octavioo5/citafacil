@@ -379,13 +379,15 @@ export default function Reserva({ servicio }: ReservaProps) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={enviando}
-        className="mt-6 w-full rounded-xl bg-terracota px-4 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-      >
-        {enviando ? 'Reservando…' : 'Confirmar cita'}
-      </button>
+      <div className="sticky bottom-0 z-10 mt-6 border-t border-arena-2 bg-arena/95 px-1 pb-3 pt-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0">
+        <button
+          type="submit"
+          disabled={enviando}
+          className="w-full rounded-xl bg-terracota px-4 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+        >
+          {enviando ? 'Reservando…' : 'Confirmar cita'}
+        </button>
+      </div>
     </form>
   )
 }
