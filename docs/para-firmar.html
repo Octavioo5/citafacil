@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CitaFácil · documentos para firmar</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #2f2a22; margin: 0; line-height: 1.32; font-size: 10.5pt; background: #fff; }
+  h1 { font-size: 18pt; margin: 0 0 2px; }
+  h2 { font-size: 12pt; margin: 12px 0 4px; border-bottom: 1px solid #c9b98f; padding-bottom: 2px; }
+  h3 { font-size: 11.5pt; margin: 12px 0 3px; }
+  p { margin: 3px 0; }
+  ul, ol { margin: 3px 0 6px 18px; padding: 0; }
+  li { margin: 1px 0; }
+  .sub { color: #6b6252; font-size: 9.5pt; margin: 0 0 8px; }
+  .nota { background: #f6f1e4; border-left: 3px solid #b08d4f; padding: 6px 10px; margin: 8px 0; font-size: 10pt; }
+  .caja { border: 1px solid #d8cdb4; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #d8cdb4; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #f3ecdc; font-weight: bold; }
+  .si { font-weight: bold; }
+  .firmas { display: flex; gap: 40px; margin-top: 26px; }
+  .firmas div { flex: 1; }
+  .linea { border-top: 1px solid #2f2a22; margin-top: 4px; padding-top: 4px; font-size: 10.5pt; }
+  .pagina { page-break-after: always; }
+  .pie { margin-top: 14px; font-size: 9pt; color: #6b6252; }
+  .editable { background: #fffdf7; min-height: 1.4em; }
+  .editable:empty::before { content: attr(data-ph); color: #a3947a; font-style: italic; }
+  .editable:focus { outline: 1px solid #b08d4f; }
+  .firma-caja { border: 1px solid #c9b98f; border-radius: 4px; background: #fdfbf6; touch-action: none; cursor: crosshair; width: 100%; height: 64px; display: block; }
+  .firma-pie { font-size: 9pt; color: #6b6252; margin: 2px 0 0; }
+  .acciones { margin-top: 4px; }
+  .acciones button { font: inherit; font-size: 9.5pt; padding: 2px 9px; border: 1px solid #b08d4f; background: #f6f1e4; border-radius: 4px; cursor: pointer; }
+  .campo { border: 0; border-bottom: 1px dotted #8a7a55; font: inherit; background: transparent; padding: 0 2px; width: 110px; }
+  .acta table { font-size: 9pt; margin: 4px 0; }
+  .acta th, .acta td { padding: 2px 5px; }
+  .acta h2 { margin: 9px 0 3px; font-size: 11.5pt; }
+  .bloque-declaracion { page-break-inside: avoid; break-inside: avoid; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="no-print nota">
+  <strong>Firma digital (sin imprimir):</strong> 1) pulsa las celdas color crema y escribe los nombres; 2) firma cada recuadro con el ratón, el dedo o el lápiz del equipo; 3) <strong>Ctrl + P</strong> → destino «Guardar como PDF» → A4 → guardar; 4) abre el PDF y captura cada página. Salen <strong>3 páginas</strong>: el checklist (1) y el acta (2).
+</div>
+
+<section class="pagina">
+  <h1>Checklist manual de aceptación</h1>
+  <p class="sub">CitaFácil · Salón Aurora · prueba en producción (<code>https://citafacil-ojkm.onrender.com</code>)</p>
+
+  <table>
+    <tr><th style="width:28%">Fecha</th><td>14 / 12 / 2026</td></tr>
+    <tr><th>Ejecutado por</th><td class="editable" contenteditable="true" data-ph="Escribe el nombre de quien ejecutó las pruebas"></td></tr>
+    <tr><th>Dispositivo</th><td class="editable" contenteditable="true" data-ph="Modelo del teléfono y navegador"></td></tr>
+  </table>
+
+  <h2>CP-17 · Reserva desde el celular</h2>
+  <p><strong>Esperado:</strong> la cita se crea en menos de 1 minuto, sin zoom ni scroll horizontal, con el código de 6 caracteres y el botón de WhatsApp.</p>
+  <p><span class="si">☒ Pasa</span> &nbsp; ☐ No pasa</p>
+  <p><em>Notas:</em> Desde el celular, en producción: Peinado el sábado 19/12 a las 14:00, sin zoom ni scroll horizontal; salió el código <strong>XJ5WCY</strong> y el botón «Enviar por WhatsApp». El botón de confirmar quedó visible con el teclado abierto.</p>
+
+  <h2>CP-18 · Panel del día</h2>
+  <p><strong>Esperado:</strong> las citas aparecen en orden de hora, con nombre, servicio y teléfono; el total y el ingreso estimado coinciden con la tabla.</p>
+  <p><span class="si">☒ Pasa</span> &nbsp; ☐ No pasa</p>
+  <p><em>Notas:</em> Panel en producción, sábado 19/12: «1 cita · 0 atendidas · $300 estimado» y la fila de las 14:00 con Octavio López, Peinado 45 min y su teléfono. El día de hoy (14/12) salía con 0 citas, como debía.</p>
+
+  <h2>CP-19 · Cambio de estado y reporte</h2>
+  <p><strong>Esperado:</strong> la agenda se actualiza, el horario cancelado vuelve a estar libre y el ingreso cobrado sube solo con la atendida.</p>
+  <p><span class="si">☒ Pasa</span> &nbsp; ☐ No pasa</p>
+  <p><em>Notas:</em> Al marcar «Atendida», el reporte pasó a «1 atendida» e «Ingreso cobrado $300», con Peinado $300 en el desglose; al regresar a «Pendiente» bajó a $0 y apareció «Por atender: 1 cita». La cancelación se comprobó en la sesión local del 14/12: al cancelar, el horario vuelve a ofrecerse.</p>
+
+  <h2>CP-20 · Dos pestañas a la vez</h2>
+  <p><strong>Esperado:</strong> la primera cita se crea; la segunda recibe el aviso de hora ocupada con hasta tres horas alternas. No se crean dos citas a la misma hora.</p>
+  <p><span class="si">☒ Pasa</span> &nbsp; ☐ No pasa</p>
+  <p><em>Notas:</em> Dos pestañas, Peinado el 22/12 a las 10:00, con la hora elegida en ambas antes de confirmar. La segunda recibió «Ese horario se acaba de ocupar» con 11:00, 11:30 y 12:00, y no se creó una segunda cita.</p>
+
+  <h2>Cierre</h2>
+  <ul>
+    <li>☒ Los cuatro casos pasan.</li>
+    <li>☒ Las capturas quedaron guardadas en <code>evidencias/</code> (E-16).</li>
+    <li>☒ No queda ningún bug de severidad alta abierto.</li>
+  </ul>
+
+  <div class="firmas">
+    <div>
+      <p><strong>Aprobado por la clienta</strong></p>
+      <canvas class="firma-caja" id="firma-clienta" aria-label="Firma de la clienta"></canvas>
+      <p class="firma-pie">Firma — dibújala aquí con el ratón o el dedo</p>
+      <div class="acciones no-print"><button type="button" data-limpiar="firma-clienta">Borrar firma</button></div>
+    </div>
+    <div>
+      <p><strong>Observado por el líder técnico</strong></p>
+      <canvas class="firma-caja" id="firma-lider" aria-label="Firma del líder técnico"></canvas>
+      <p class="firma-pie">Firma — dibújala aquí con el ratón o el dedo</p>
+      <div class="acciones no-print"><button type="button" data-limpiar="firma-lider">Borrar firma</button></div>
+    </div>
+  </div>
+  <p class="pie">Fecha de firma: <input class="campo" id="fecha-checklist" value="14/12/2026" aria-label="Fecha de firma del checklist"> · Documento generado desde docs/CHECKLIST-MANUAL.md</p>
+</section>
+
+<section class="acta">
+  <h1>Acta de entrega y aceptación</h1>
+  <p class="sub">Proyecto CitaFácil — reservas para Salón Aurora · Culiacán, Sinaloa · 14 / 12 / 2026</p>
+
+  <h2>1. Partes</h2>
+  <table>
+    <tr><th style="width:34%">Rol</th><th>Nombre</th><th style="width:22%">Firma</th></tr>
+    <tr><td>Cliente / dueña del salón</td><td class="editable" contenteditable="true" data-ph="Nombre completo"></td><td>Al pie</td></tr>
+    <tr><td>Líder técnico (QA)</td><td class="editable" contenteditable="true" data-ph="Nombre completo"></td><td>Al pie</td></tr>
+    <tr><td>Desarrollador (agente de IA)</td><td>Hermes Agent</td><td>—</td></tr>
+  </table>
+
+  <h2>2. Entregado</h2>
+  <table>
+    <tr><th style="width:30%">Elemento</th><th style="width:20%">Estado</th><th>Dónde</th></tr>
+    <tr><td>Sitio público de reservas</td><td>Publicado</td><td>https://citafacil-ojkm.onrender.com</td></tr>
+    <tr><td>Panel de administración</td><td>Funcionando</td><td>…/#panel — clave entregada en el gestor de contraseñas</td></tr>
+    <tr><td>Código fuente completo</td><td>Entregado</td><td>https://github.com/Octavioo5/citafacil</td></tr>
+    <tr><td>Manual de la dueña</td><td>Entregado y explicado</td><td>docs/MANUAL-DUENA.md</td></tr>
+    <tr><td>Capacitación de 15 min</td><td>Realizada</td><td>Guion y registro en docs/MANUAL-DUENA.md</td></tr>
+    <tr><td>Base de datos inicial</td><td>Cargada</td><td>5 servicios y horario 09:00–19:00, domingo cerrado</td></tr>
+    <tr><td>Pruebas automáticas</td><td>72 casos</td><td>npm test — 70 pasan, 2 se omiten según la hora</td></tr>
+    <tr><td>Documentación de las 5 fases</td><td>Entregada</td><td>docs/00 a docs/05</td></tr>
+    <tr><td>Evidencias del proceso</td><td>Entregadas</td><td>evidencias/</td></tr>
+  </table>
+
+  <h2>3. Pruebas de aceptación</h2>
+  <table>
+    <tr><th style="width:26%">Historia</th><th>Cómo se probó</th><th style="width:10%">Aceptada</th></tr>
+    <tr><td>US-01 Catálogo</td><td>Los 5 servicios con duración y precio</td><td>Sí</td></tr>
+    <tr><td>US-02 Disponibilidad</td><td>Horas libres, domingo cerrado y bloqueos</td><td>Sí</td></tr>
+    <tr><td>US-03 Reservar</td><td>Cita desde el celular con código de 6 caracteres</td><td>Sí</td></tr>
+    <tr><td>US-04 Consultar o cancelar</td><td>Consulta por código en producción; cancelación en local y en pruebas automáticas</td><td>Sí</td></tr>
+    <tr><td>US-05 Agenda del día</td><td>Agenda con totales y teléfonos</td><td>Sí</td></tr>
+    <tr><td>US-06 Cambiar estado</td><td>Atendida, no asistió y cancelada</td><td>Sí</td></tr>
+    <tr><td>US-07 Bloqueos</td><td>14:00–15:00 desaparece de la disponibilidad</td><td>Sí</td></tr>
+    <tr><td>US-08 Reporte del día</td><td>Cifras, cobrado y desglose por servicio</td><td>Sí</td></tr>
+  </table>
+
+  <h2>4. Pendientes aceptados</h2>
+  <table>
+    <tr><th style="width:32%">Pendiente</th><th>Motivo</th><th style="width:28%">Cuándo</th></tr>
+    <tr><td>Aviso por correo automático</td><td>Fuera del MVP (CF-19)</td><td>Si la clienta lo pide</td></tr>
+    <tr><td>Pagos en línea</td><td>El salón cobra en local</td><td>No planeado</td></tr>
+    <tr><td>Varias empleadas con cuenta propia</td><td>Una sola persona atiende</td><td>Si el salón crece</td></tr>
+    <tr><td>Citas guardadas al reiniciarse el servicio</td><td>Plan gratuito con disco efímero (ADR-008)</td><td>Al pasar a disco persistente o PostgreSQL</td></tr>
+    <tr><td>Aviso por WhatsApp automático</td><td>Hoy lo envía la clienta con un botón</td><td>No planeado</td></tr>
+  </table>
+
+  <h2>5. Observaciones del cliente</h2>
+  <div class="caja" style="min-height:60px">&nbsp;</div>
+
+  <div class="bloque-declaracion">
+  <h2>6. Declaración</h2>
+  <p>La clienta declara que el sistema cubre lo acordado en el alcance del MVP, que recibió el manual y la capacitación, que creó y atendió una cita real, y que los pendientes de la sección 4 quedan aceptados para una etapa posterior.</p>
+
+  <div class="firmas">
+    <div>
+      <canvas class="firma-caja" id="firma-acta-cliente" aria-label="Firma de la clienta"></canvas>
+      <div class="linea">Cliente</div>
+      <div class="acciones no-print"><button type="button" data-limpiar="firma-acta-cliente">Borrar firma</button></div>
+    </div>
+    <div>
+      <canvas class="firma-caja" id="firma-acta-lider" aria-label="Firma del líder técnico"></canvas>
+      <div class="linea">Líder técnico</div>
+      <div class="acciones no-print"><button type="button" data-limpiar="firma-acta-lider">Borrar firma</button></div>
+    </div>
+  </div>
+  <p class="pie">Documento generado desde docs/ACTA-ENTREGA.md · Fecha de firma: <input class="campo" id="fecha-acta" value="14/12/2026" aria-label="Fecha de firma del acta"></p>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('canvas.firma-caja').forEach((lienzo) => {
+    const trazo = lienzo.getContext('2d');
+    let dibujando = false;
+    let ultimo = null;
+
+    function preparar() {
+      const escala = window.devicePixelRatio || 1;
+      const ancho = lienzo.clientWidth || 320;
+      const alto = lienzo.clientHeight || 64;
+      if (lienzo.width !== Math.round(ancho * escala)) {
+        lienzo.width = Math.round(ancho * escala);
+        lienzo.height = Math.round(alto * escala);
+        trazo.setTransform(escala, 0, 0, escala, 0, 0);
+        trazo.lineWidth = 2;
+        trazo.lineCap = 'round';
+        trazo.lineJoin = 'round';
+        trazo.strokeStyle = '#1f2a44';
+      }
+    }
+
+    function posicion(evento) {
+      const caja = lienzo.getBoundingClientRect();
+      return { x: evento.clientX - caja.left, y: evento.clientY - caja.top };
+    }
+
+    lienzo.addEventListener('pointerdown', (evento) => {
+      preparar();
+      dibujando = true;
+      lienzo.setPointerCapture(evento.pointerId);
+      ultimo = posicion(evento);
+      trazo.beginPath();
+      trazo.moveTo(ultimo.x, ultimo.y);
+      trazo.lineTo(ultimo.x + 0.1, ultimo.y + 0.1);
+      trazo.stroke();
+    });
+    lienzo.addEventListener('pointermove', (evento) => {
+      if (!dibujando) return;
+      const punto = posicion(evento);
+      trazo.beginPath();
+      trazo.moveTo(ultimo.x, ultimo.y);
+      trazo.lineTo(punto.x, punto.y);
+      trazo.stroke();
+      ultimo = punto;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((nombre) => {
+      lienzo.addEventListener(nombre, () => { dibujando = false; });
+    });
+    lienzo.limpiar = () => trazo.clearRect(0, 0, lienzo.width, lienzo.height);
+  });
+
+  document.querySelectorAll('button[data-limpiar]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const lienzo = document.getElementById(boton.dataset.limpiar);
+      if (lienzo && lienzo.limpiar) lienzo.limpiar();
+    });
+  });
+</script>
+</body>
+</html>
