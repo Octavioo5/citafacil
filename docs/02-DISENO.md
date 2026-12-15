@@ -103,6 +103,9 @@ UTC. El negocio es de una sola ciudad y evita el error clásico de “la cita sa
 9. **Estados en el panel:** una cita `cancelada` no se reabre (si vuelve, se crea otra);
    una `no_asistio` sí puede volver a un estado activo, pero antes se vuelve a comprobar
    el traslape porque otra clienta pudo ocupar esa hora.
+10. **Bloqueos:** un rango bloqueado no se ofrece ni acepta reservas; el día completo se
+    bloquea de 09:00 a 19:00. Un bloqueo no se puede encimar con otro ni con una cita
+    activa: primero se cancela o se mueve la cita.
 
 ## 5. Contrato de API
 

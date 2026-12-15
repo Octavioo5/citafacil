@@ -148,10 +148,18 @@ export interface ResumenDia {
   ingreso_estimado: number
 }
 
+export interface Bloqueo {
+  id: number
+  hora_inicio: string
+  hora_fin: string
+  motivo: string | null
+}
+
 export interface AgendaDia {
   fecha: string
   resumen: ResumenDia
   citas: CitaAgenda[]
+  bloqueos: Bloqueo[]
 }
 
 export async function getAgenda(fecha: string, token: string): Promise<AgendaDia> {
@@ -172,4 +180,28 @@ export async function cambiarEstado(
     body: JSON.stringify({ estado }),
   })
   return leerJson<CitaAgenda>(res)
+}
+
+export interface BloqueoNuevo {
+  fecha: string
+  hora_inicio: string
+  hora_fin: string
+  motivo?: string
+}
+
+export async function crearBloqueo(datos: BloqueoNuevo, token: string): Promise<Bloqueo> {
+  const res = await fetch('/api/admin/bloqueos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+    body: JSON.stringify(datos),
+  })
+  return leerJson<Bloqueo>(res)
+}
+
+export async function borrarBloqueo(id: number, token: string): Promise<void> {
+  const res = await fetch(`/api/admin/bloqueos/${id}`, {
+    method: 'DELETE',
+    headers: { 'X-Admin-Token': token },
+  })
+  await leerJson<{ borrado: boolean }>(res)
 }
