@@ -100,6 +100,9 @@ UTC. El negocio es de una sola ciudad y evita el error clásico de “la cita sa
 6. **Estados:** `cancelada` y `no_asistio` liberan el horario.
 7. **Teléfono:** exactamente 10 dígitos.
 8. **Código:** único, 6 caracteres de un alfabeto sin caracteres confundibles.
+9. **Estados en el panel:** una cita `cancelada` no se reabre (si vuelve, se crea otra);
+   una `no_asistio` sí puede volver a un estado activo, pero antes se vuelve a comprobar
+   el traslape porque otra clienta pudo ocupar esa hora.
 
 ## 5. Contrato de API
 

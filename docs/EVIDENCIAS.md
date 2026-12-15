@@ -31,7 +31,7 @@
 | E-10 | Comentario de revisión del líder | `e10-revision.png` | Hay revisión humana, no solo «done» |
 | E-11 | Solicitud de cambio CR-01 | `e11-cambio.png` | El cliente pidió y decidió |
 | E-12 | Rama y commits por ticket | `e12-git-log.png` | Trazabilidad |
-| E-13 | Pantalla funcionando | `e13-reserva.jpg`, `e13-confirmacion.jpg`, `e13-consulta.jpg`, `e13-panel.jpg` (catálogo en `e13-catalogo.png`) | Formulario con rejilla de horas, confirmación con código y botón de WhatsApp, consulta por código y agenda del panel con su resumen. Capturadas a 780 px de ancho desde el navegador real |
+| E-13 | Pantalla funcionando | `e13-reserva.jpg`, `e13-confirmacion.jpg`, `e13-consulta.jpg`, `e13-panel.jpg`, `e13-panel-estados.jpg` (catálogo en `e13-catalogo.png`) | Formulario con rejilla de horas, confirmación con código y botón de WhatsApp, consulta por código, agenda del panel con su resumen y el cambio de estado con su confirmación de cancelación. Capturadas a 780 px de ancho desde el navegador real |
 
 ## Día 5 · Pruebas
 

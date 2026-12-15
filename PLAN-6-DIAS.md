@@ -45,8 +45,8 @@
 
 ## Día 4 · Sprint 2 (que la dueña la use)
 
-- [ ] CF-09 Agenda del día
-- [ ] CF-10 Estados y cancelar
+- [x] CF-09 Agenda del día — hecho el día 3, `#panel` con clave
+- [x] CF-10 Estados y cancelar
 - [ ] CF-11 Bloqueos
 - [ ] CF-12 Reporte
 - [ ] CR-02: mensaje de WhatsApp prellenado

@@ -160,3 +160,16 @@ export async function getAgenda(fecha: string, token: string): Promise<AgendaDia
   })
   return leerJson<AgendaDia>(res)
 }
+
+export async function cambiarEstado(
+  id: number,
+  estado: EstadoCita,
+  token: string,
+): Promise<CitaAgenda> {
+  const res = await fetch(`/api/admin/citas/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+    body: JSON.stringify({ estado }),
+  })
+  return leerJson<CitaAgenda>(res)
+}
