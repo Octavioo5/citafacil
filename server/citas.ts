@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { db } from './db.ts'
 import {
   calcularHoras,
+  cumpleAnticipacion,
   esFechaValida,
   getFechaLocalMazatlan,
   minutosAhoraLocal,
@@ -287,8 +288,12 @@ citasRouter.post('/citas', (req, res) => {
 
   // Si es hoy, la hora debe respetar las 2 horas de anticipación.
   if (
-    datos.fecha === getFechaLocalMazatlan() &&
-    inicio < minutosAhoraLocal() + 120
+    !cumpleAnticipacion(
+      datos.fecha,
+      inicio,
+      getFechaLocalMazatlan(),
+      minutosAhoraLocal(),
+    )
   ) {
     return res.status(400).json({
       error: 'Faltan menos de 2 horas para esa cita',

@@ -299,6 +299,35 @@ test('13) JSON malformado → 400 DATOS_INVALIDOS (no 500)', async () => {
   assert.equal(res.body.codigo, 'DATOS_INVALIDOS')
 })
 
+// 14. CP-05: una cita corta dentro de una larga
+test('14) CP-05: 90 min a las 10:00 → 30 min a las 10:30 da 409 por cita contenida', async () => {
+  const fecha = FECHAS[0]
+  limpiar(fecha)
+
+  const larga = await reservar({ servicio_id: s90.id, fecha, hora: '10:00' })
+  assert.equal(larga.status, 201)
+
+  const dentro = await reservar({ servicio_id: s30.id, fecha, hora: '10:30' })
+  assert.equal(dentro.status, 409)
+  assert.equal(dentro.body.codigo, 'HORARIO_OCUPADO')
+})
+
+// 15. CP-12: una hora bloqueada no se puede reservar
+test('15) CP-12: bloqueo 14:00-15:00 → reservar 14:30 da 409', async () => {
+  const fecha = FECHAS[2]
+  limpiar(fecha)
+
+  db.prepare(
+    `INSERT INTO bloqueos (fecha, hora_inicio, hora_fin, motivo)
+     VALUES (?, '14:00', '15:00', 'Comida')`,
+  ).run(fecha)
+
+  const res = await reservar({ servicio_id: s30.id, fecha, hora: '14:30' })
+  assert.equal(res.status, 409)
+  assert.equal(res.body.codigo, 'HORARIO_OCUPADO')
+  assert.ok(res.body.horas_alternas.includes('15:00'))
+})
+
 after(() => {
   for (const fecha of [...FECHAS, DOMINGO]) limpiar(fecha)
 })

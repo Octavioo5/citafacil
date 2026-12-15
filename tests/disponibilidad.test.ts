@@ -6,6 +6,7 @@ process.env.NODE_ENV = 'test'
 
 const { app } = await import('../server/index.ts')
 const { db } = await import('../server/db.ts')
+const { cumpleAnticipacion } = await import('../server/disponibilidad.ts')
 
 function getFechaOffset(diasOffset: number): string {
   const ahora = new Date()
@@ -270,4 +271,14 @@ test('k) Servicio inactivo → 404 SERVICIO_NO_ENCONTRADO', async () => {
   } finally {
     db.prepare('DELETE FROM servicios WHERE id = ?').run(idInactivo)
   }
+})
+
+// CP-11: la regla de las 2 horas, con valores fijos (sin depender del reloj)
+test('l) CP-11: hoy exige 2 horas; otro día no; justo 2 h sí pasa', () => {
+  // 10:00 de hoy cuando son las 09:00 → faltan 60 min → no cumple
+  assert.equal(cumpleAnticipacion('2026-12-14', 600, '2026-12-14', 540), false)
+  // 11:00 de hoy cuando son las 09:00 → justo 2 h → sí cumple
+  assert.equal(cumpleAnticipacion('2026-12-14', 660, '2026-12-14', 540), true)
+  // Cualquier hora de otro día no depende de la hora actual
+  assert.equal(cumpleAnticipacion('2026-12-15', 540, '2026-12-14', 900), true)
 })

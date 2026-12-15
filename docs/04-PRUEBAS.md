@@ -22,9 +22,9 @@
 |---|---|---|---|
 | CP-01 | Cita normal | 10:00 + 30 min, libre | 201 y código |
 | CP-02 | Traslape exacto | 10:00 existente; 10:00 nuevo | 409 `HORARIO_OCUPADO` |
-| CP-03 | Traslape parcial al inicio | 10:00–11:00; nuevo 09:30–10:30 | 409 |
-| CP-04 | Traslape parcial al final | 10:00–11:00; nuevo 10:30–11:30 | 409 |
-| CP-05 | Cita contenida | 10:00–11:00; nuevo 10:15–10:45 | 409 |
+| CP-03 | Traslape parcial al inicio | 10:00–10:30 existente; nueva 09:30 + 60 min | 409 |
+| CP-04 | Traslape parcial al final | 10:00 + 90 min; nueva 11:00 + 30 min | 409 |
+| CP-05 | Cita contenida | 10:00 + 90 min; nueva 10:30 + 30 min | 409 |
 | CP-06 | Cita que contiene | 10:15–10:45; nuevo 10:00–11:00 | 409 |
 | CP-07 | Contiguas (no se enciman) | 10:00–11:00; nuevo 11:00–11:30 | 201 |
 | CP-08 | Se sale del cierre | 18:30 + 90 min | 400 `FUERA_DE_HORARIO` |
@@ -50,7 +50,7 @@
 
 | Historia | Casos |
 |---|---|
-| US-01 Catálogo | CP-17 |
+| US-01 Catálogo | CP-17 (manual) · además `tests/servicios.test.ts` |
 | US-02 Disponibilidad | CP-08, CP-09, CP-10, CP-11, CP-12 |
 | US-03 Reservar | CP-01…CP-07, CP-14, CP-20 |
 | US-04 Consultar/cancelar | CP-13, CP-15 |
@@ -61,9 +61,32 @@
 
 ## 4. Resultados de la ejecución
 
-| Fecha | Caso | Resultado | Evidencia | Bug |
-|---|---|---|---|---|
-| | | | | |
+**Automática — 14/12/2026.** `npm test`: 71 casos, 70 en verde y 1 omitido por la hora
+(la prueba *h* de disponibilidad solo corre cuando el reloj permite comprobar las 2 h de
+anticipación; no es un fallo). Los 16 CP tienen prueba que los cubre:
+
+| Caso | Dónde vive | Resultado |
+|---|---|---|
+| CP-01 | `tests/citas.test.ts` 1 | ✅ |
+| CP-02 | `tests/citas.test.ts` 3 | ✅ |
+| CP-03 | `tests/citas.test.ts` 2 | ✅ |
+| CP-04 | `tests/citas.test.ts` 11 | ✅ |
+| CP-05 | `tests/citas.test.ts` 14 | ✅ |
+| CP-06 | `tests/citas.test.ts` 2 | ✅ |
+| CP-07 | `tests/citas.test.ts` 2 | ✅ |
+| CP-08 | `tests/citas.test.ts` 8 | ✅ |
+| CP-09 | `tests/citas.test.ts` 6 | ✅ |
+| CP-10 | `tests/citas.test.ts` 10 | ✅ |
+| CP-11 | `tests/disponibilidad.test.ts` l (valores fijos) y `citas.test.ts` 12 (se omite si el reloj no lo permite) | ✅ |
+| CP-12 | `tests/citas.test.ts` 15 y `admin-bloqueos.test.ts` 7 | ✅ |
+| CP-13 | `tests/citas.test.ts` 7 | ✅ |
+| CP-14 | `tests/citas.test.ts` 4 | ✅ |
+| CP-15 | `tests/citas-codigo.test.ts` 2 | ✅ |
+| CP-16 | `tests/admin-citas.test.ts` 1 | ✅ |
+
+**Manual — pendiente de firma.** Los cuatro casos de flujo (CP-17 a CP-20) se ejecutan
+en el teléfono de la dueña con `docs/CHECKLIST-MANUAL.md`. CF-13 no se cierra hasta que
+ese checklist esté firmado.
 
 ## 5. Registro de bugs
 
@@ -78,7 +101,7 @@
 
 ## 6. Criterios de salida
 
-- [ ] CP-01 a CP-16 en verde con `npm test`.
+- [x] CP-01 a CP-16 en verde con `npm test`.
 - [ ] CP-17 a CP-20 ejecutados y firmados por el cliente.
-- [ ] Cero bugs de severidad Alta abiertos.
+- [x] Cero bugs de severidad Alta abiertos.
 - [ ] El cliente aceptó las 8 historias Must.
