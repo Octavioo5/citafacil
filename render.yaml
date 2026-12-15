@@ -8,14 +8,14 @@ services:
     runtime: node
     plan: free
     region: oregon
-    buildCommand: npm ci && npm run build
+    # --include=dev: aunque Render ponga NODE_ENV=production, el build necesita
+    # tsc y vite (devDependencies). El arranque usa tsx, que ya es dependencia.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/salud
     envVars:
       - key: NODE_VERSION
         value: 24
-      - key: NODE_ENV
-        value: production
       # Render genera una cadena larga y la guarda fuera del repositorio.
       # Para entregarla a la dueña, cópiala desde el panel de Render.
       - key: ADMIN_TOKEN

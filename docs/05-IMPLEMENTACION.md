@@ -40,15 +40,18 @@ npm start                 # sirve API + sitio en http://localhost:3001
 
 Render da HTTPS y despliegue desde Git sin tarjeta. El plano está en `render.yaml`.
 
-1. **Subir el repositorio a GitHub.** Hoy el repo es local y no tiene remoto:
-   ```powershell
-   git remote add origin https://github.com/USUARIO/citafacil.git
-   git push -u origin master
-   ```
+1. **Repositorio en GitHub.** Ya está subido a
+   `https://github.com/Octavioo5/citafacil` (`origin`), con `master` y una rama
+   `feature/CF-…` por ticket. Para subir cambios: `git push origin master`.
    Si el repo debe ser privado, se conecta la cuenta de GitHub a Render.
 2. **Crear el servicio azul.** En Render: *New → Blueprint*, elegir el repo. Render lee
-   `render.yaml` y propone: Node 24, `npm ci && npm run build`, `npm start`, salud en
-   `/api/salud` y una `ADMIN_TOKEN` generada.
+   `render.yaml` y propone: Node 24, `npm ci --include=dev && npm run build`, `npm start`,
+   salud en `/api/salud` y una `ADMIN_TOKEN` generada.
+   - Se instala con `--include=dev` a propósito: el build necesita `tsc` y `vite`, que
+     son dependencias de desarrollo, aunque Render ponga `NODE_ENV=production`.
+   - `tsx` (lo que usa `npm start`) está en `dependencies`, no en desarrollo, para que el
+     arranque no dependa de nada que se recorte en producción.
+   - No se define `NODE_ENV`: la app no lo necesita (sirve `dist/` si existe).
 3. **Esperar el primer despliegue** y abrir la URL `https://citafacil.onrender.com`
    (el nombre puede variar). El plan gratuito duerme el servicio tras unos minutos sin
    uso: la primera visita tarda ~30 s en despertar.
