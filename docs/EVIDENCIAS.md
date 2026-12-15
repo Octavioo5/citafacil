@@ -39,7 +39,7 @@
 |---|---|---|---|
 | E-14 | `npm test` en verde | `e14-tests.png` | 72 casos automáticos (citas, disponibilidad, catálogo, agenda, estados, bloqueos, reporte y datos iniciales). Las dos pruebas de la regla de las 2 horas se omiten cuando el reloj no permite comprobarla: «pass 71, skipped 1» por la mañana y «pass 70, skipped 2» después de las 17:00 |
 | E-15 | Bug B-01 reproducido y corregido | `e15-bug-antes.jpg`, `e15-bug-despues.jpg` | B-03 en vista de 390 px: con el teclado abierto el botón «Confirmar cita» quedaba fuera de la pantalla; ahora se queda fijo en el borde inferior |
-| E-16 | Checklist manual firmado | `e16-checklist.png` | Los cuatro casos de flujo (CP-17 a CP-20) ejecutados en el teléfono de la dueña. El formato está en `docs/CHECKLIST-MANUAL.md`; se firma después de publicar (CF-15) |
+| E-16 | Checklist manual firmado | `e16-checklist.png` | Los cuatro casos de flujo (CP-17 a CP-20) ejecutados en el teléfono de la dueña y aprobados. Se firma en digital con `docs/para-firmar.html` (hoja 1 del PDF) después de publicar (CF-15) |
 | E-17 | Matriz de trazabilidad llena | `e17-matriz.png` | Cada historia tiene prueba: `docs/04-PRUEBAS.md` §3 (historia ↔ caso) y §4 (caso ↔ prueba y resultado) |
 
 ## Día 6 · Implementación
@@ -49,7 +49,7 @@
 | E-18 | URL en producción con HTTPS | `e18-produccion.png` | Capturada el 14/12/2026 desde el teléfono: barra con `https://…onrender.com` y la portada de Salón Aurora con sus 5 servicios |
 | E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada desde el teléfono el 14/12/2026: Peinado el sáb 19 de dic a las 14:00, código **XJ5WCY** y botón «Enviar por WhatsApp» |
 | E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` | La dueña usando el panel en su teléfono con el guion de 15 min de `docs/MANUAL-DUENA.md` |
-| E-21 | Acta firmada | `e21-acta.png` | `docs/ACTA-ENTREGA.md` impresa y firmada por clienta y líder |
+| E-21 | Acta firmada | `e21-acta.png` y `e21b-acta.png` | `docs/ACTA-ENTREGA.md` firmada digitalmente por clienta y líder con `docs/para-firmar.html` (hojas 2 y 3 del PDF) |
 | E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
 
 > **Respaldo de la demo:** `evidencias/demo/` guarda las capturas del producto en el
