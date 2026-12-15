@@ -48,7 +48,7 @@
 - [x] CF-09 Agenda del día — hecho el día 3, `#panel` con clave
 - [x] CF-10 Estados y cancelar
 - [x] CF-11 Bloqueos
-- [ ] CF-12 Reporte
+- [x] CF-12 Reporte
 - [ ] CR-02: mensaje de WhatsApp prellenado
 - [ ] Registrar CR-03 rechazado con motivo
 - [ ] **Intercambiar roles** (quien era cliente pasa a líder y viceversa)

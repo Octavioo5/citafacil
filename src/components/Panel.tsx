@@ -5,10 +5,12 @@ import {
   cambiarEstado,
   crearBloqueo,
   getAgenda,
+  getReporte,
   type AgendaDia,
   type Bloqueo,
   type CitaAgenda,
   type EstadoCita,
+  type ReporteDia,
 } from '../lib/api'
 import { ESTADOS } from '../lib/estados'
 import { fechaLarga, hoyMazatlan, sumarDias } from '../lib/fecha'
@@ -42,6 +44,7 @@ export default function Panel() {
   const [claveEscrita, setClaveEscrita] = useState('')
   const [fecha, setFecha] = useState(hoyMazatlan)
   const [agenda, setAgenda] = useState<AgendaDia | null>(null)
+  const [reporte, setReporte] = useState<ReporteDia | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [guardandoId, setGuardandoId] = useState<number | null>(null)
@@ -61,10 +64,17 @@ export default function Panel() {
       setError(null)
 
       try {
-        setAgenda(await getAgenda(dia, claveUsar))
+        const [nuevaAgenda, nuevoReporte] = await Promise.all([
+          getAgenda(dia, claveUsar),
+          getReporte(dia, claveUsar),
+        ])
+
+        setAgenda(nuevaAgenda)
+        setReporte(nuevoReporte)
         return true
       } catch (fallo) {
         setAgenda(null)
+        setReporte(null)
 
         if (fallo instanceof ApiError && fallo.status === 401) {
           sessionStorage.removeItem(CLAVE_SESION)
@@ -116,6 +126,7 @@ export default function Panel() {
     sessionStorage.removeItem(CLAVE_SESION)
     setClave('')
     setAgenda(null)
+    setReporte(null)
     setError(null)
     limpiarMensajes()
   }
@@ -547,6 +558,77 @@ export default function Panel() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {!cargando && !error && reporte && (
+        <section aria-labelledby="reporte-titulo" className="mt-8">
+          <h3 id="reporte-titulo" className="font-display text-xl font-semibold text-tinta">
+            Reporte del día
+          </h3>
+
+          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { etiqueta: 'Citas', valor: reporte.total },
+              { etiqueta: 'Atendidas', valor: reporte.atendidas },
+              { etiqueta: 'Canceladas', valor: reporte.canceladas },
+              { etiqueta: 'No asistió', valor: reporte.no_asistio },
+            ].map((dato) => (
+              <div
+                key={dato.etiqueta}
+                className="rounded-2xl border border-arena-2 bg-white/70 px-4 py-3"
+              >
+                <dt className="text-xs uppercase tracking-wide text-tinta/60">
+                  {dato.etiqueta}
+                </dt>
+                <dd className="mt-1 font-display text-2xl font-semibold text-tinta">
+                  {dato.valor}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-4 text-sm text-tinta">
+            Ingreso cobrado:{' '}
+            <span className="font-display text-xl font-semibold text-tinta">
+              ${reporte.ingreso_cobrado}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-tinta/60">
+            Cobrado = solo las citas atendidas. El «estimado» de arriba también cuenta
+            las pendientes y confirmadas.
+          </p>
+          {reporte.pendientes + reporte.confirmadas > 0 && (
+            <p className="mt-1 text-xs text-tinta/60">
+              Por atender: {reporte.pendientes + reporte.confirmadas}{' '}
+              {reporte.pendientes + reporte.confirmadas === 1 ? 'cita' : 'citas'}.
+            </p>
+          )}
+
+          {reporte.por_servicio.length > 0 && (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[24rem] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-arena-2 text-xs uppercase tracking-wide text-tinta/60">
+                    <th scope="col" className="py-2 pr-4 font-medium">Servicio</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Citas</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">Atendidas</th>
+                    <th scope="col" className="py-2 font-medium">Cobrado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reporte.por_servicio.map((fila) => (
+                    <tr key={fila.servicio_id} className="border-b border-arena-2/60">
+                      <td className="py-2 pr-4 font-medium">{fila.nombre}</td>
+                      <td className="py-2 pr-4">{fila.citas}</td>
+                      <td className="py-2 pr-4">{fila.atendidas}</td>
+                      <td className="py-2">${fila.ingreso_cobrado}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       )}
     </div>
   )
