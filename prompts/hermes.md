@@ -567,6 +567,97 @@ comenta en Linear CF-09 y NO hagas merge.
 
 ---
 
+## 2.8 · CF-10 parte A: cambiar el estado de una cita (servidor)
+
+```
+Trabaja el ticket CF-10 de Linear ("Cambiar estado y cancelar"), SOLO el servidor.
+Estás en la rama feature/CF-10-estados. No la cambies y no hagas merge.
+PROHIBIDO tocar src/. No añadas dependencias.
+
+Archivo 1 — server/admin.ts (añadir al mismo router, debajo de GET /admin/citas)
+
+  const ESTADOS_VALIDOS = ['pendiente', 'confirmada', 'atendida', 'cancelada', 'no_asistio']
+  const ESTADOS_ACTIVOS = ['pendiente', 'confirmada', 'atendida']
+
+  adminRouter.patch('/admin/citas/:id', requiereAdmin, (req, res) => { ... })
+
+Reglas:
+- id que no sea entero positivo → 400 { error: 'La cita no es válida', codigo: 'ID_INVALIDO' }.
+- `estado` del cuerpo fuera de ESTADOS_VALIDOS → 400
+  { error: 'Ese estado no existe', codigo: 'ESTADO_INVALIDO' }.
+- Cita inexistente → 404 { error: 'No encontramos esa cita', codigo: 'CITA_NO_ENCONTRADA' }.
+- Dentro de BEGIN IMMEDIATE:
+  · Si el estado actual es igual al nuevo → ROLLBACK y 200 con la cita (idempotente).
+  · Si el estado actual es 'cancelada' y el nuevo es otro → ROLLBACK y 409
+    { error: 'Una cita cancelada no se puede reabrir', codigo: 'TRANSICION_INVALIDA',
+      estado: 'cancelada' }.
+  · Si el nuevo estado es activo y el actual NO lo era (no_asistio → activo), comprobar
+    que el horario sigue libre: misma regla de traslape de POST /api/citas
+    (intervalos [inicio, fin) contra citas activas y contra bloqueos del día), pero
+    EXCLUYENDO la propia cita (`AND id <> ?`). Si choca → 409
+    { error: 'Esa hora ya está ocupada por otra cita', codigo: 'HORARIO_OCUPADO',
+      horas_alternas: [...] } reutilizando horasAlternas.
+  · UPDATE citas SET estado = ? WHERE id = ? y COMMIT.
+- 200 con la cita actualizada con la MISMA forma que un elemento de `citas` del GET:
+  { id, codigo, hora, duracion_min, cliente_nombre, cliente_telefono, notas, estado,
+    servicio: { id, nombre, precio } }  (haz un helper y úsalo en los dos sitios).
+
+Archivo 2 — tests/admin-estado.test.ts (nuevo)
+Copia el patrón de tests/admin-citas.test.ts (NODE_ENV=test, ADMIN_TOKEN de prueba,
+fechas +10, limpieza en cada prueba y en `after`). Inserta las citas directamente en
+la base con un helper, no por la API pública.
+
+1. Sin X-Admin-Token → 401.
+2. `{ estado: 'desayunando' }` → 400 ESTADO_INVALIDO.
+3. id 999999 → 404 CITA_NO_ENCONTRADA.
+4. pendiente → atendida → 200, estado 'atendida' y el resumen del GET ya cuenta 1 atendida.
+5. cancelada → atendida → 409 TRANSICION_INVALIDA y en la base sigue 'cancelada'.
+6. Cancelar desde el panel: pendiente → cancelada → 200 y después
+   `/api/disponibilidad?fecha=…&servicio_id=…` ya ofrece esa hora.
+7. no_asistio → atendida cuando otra cita activa ocupa esa hora → 409 HORARIO_OCUPADO;
+   y la misma transición sin conflicto → 200.
+8. Repetir el mismo estado (atendida → atendida) → 200 y no rompe nada.
+
+Al terminar: npm.cmd test y npm.cmd run build, pega la salida,
+comenta en Linear CF-10 y NO hagas merge.
+```
+
+---
+
+## 2.9 · CF-10 parte B: el estado se cambia desde la tabla del panel
+
+```
+Parte B del ticket CF-10. Rama feature/CF-10-estados. PROHIBIDO tocar server/.
+No añadas dependencias.
+
+Archivo 1 — src/lib/api.ts (añadir)
+
+  cambiarEstado(id: number, estado: EstadoCita, token: string): Promise<CitaAgenda>
+  // PATCH /api/admin/citas/:id con { estado } y la cabecera X-Admin-Token
+
+Archivo 2 — src/components/Panel.tsx (modificar la columna Estado)
+
+- En cada fila, debajo de la etiqueta de estado, un <select> con las cinco opciones
+  (pendiente, confirmada, atendida, cancelada, no asistió) y aria-label
+  «Cambiar el estado de la cita de {nombre}».
+- Al elegir un estado distinto:
+  · Si es 'cancelada', NO se manda nada: aparece debajo de la fila
+    «¿Cancelar la cita de {nombre} de las {hora}? Se libera el horario.»
+    con «Sí, cancelar» y «No, volver» (nunca window.confirm).
+  · Cualquier otro estado se guarda al momento.
+- Mientras guarda, el select de esa fila queda deshabilitado.
+- Si el servidor responde 409 o 400, se muestra su mensaje bajo la fila, el select
+  vuelve al estado anterior y la agenda NO se recarga.
+- Si va bien, se recarga la agenda del día (para que el resumen y las etiquetas
+  cuadren) y se anuncia con aria-live «Estado actualizado».
+- Al cambiar de día se cierra cualquier confirmación pendiente.
+
+Al terminar: npm.cmd run typecheck y npm.cmd run build, pega la salida,
+comenta en Linear CF-10 y NO hagas merge.
+```
+
+---
+
 ## 3 · Corregir según la revisión
 
 ```
