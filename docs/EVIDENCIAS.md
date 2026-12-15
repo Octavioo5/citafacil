@@ -48,7 +48,7 @@
 |---|---|---|---|
 | E-18 | URL en producción con HTTPS | `e18-produccion.png` | Capturada el 14/12/2026 desde el teléfono: barra con `https://…onrender.com` y la portada de Salón Aurora con sus 5 servicios |
 | E-19 | Reserva real desde el celular de Aurora | `e19-cita-real.png` | Cita creada desde el teléfono el 14/12/2026: Peinado el sáb 19 de dic a las 14:00, código **XJ5WCY** y botón «Enviar por WhatsApp» |
-| E-20 | Capacitación (foto o captura) | `e20-capacitacion.png` | La dueña usando el panel en su teléfono con el guion de 15 min de `docs/MANUAL-DUENA.md` |
+| E-20 | Capacitación | — | **No se entrega** por decisión del equipo: la capacitación queda registrada en `docs/MANUAL-DUENA.md` y en los puntos 2 y 6 del acta (E-21) |
 | E-21 | Acta firmada | `e21-acta.png` y `e21b-acta.png` | `docs/ACTA-ENTREGA.md` firmada digitalmente por clienta y líder con `docs/para-firmar.html` (hojas 2 y 3 del PDF) |
 | E-22 | Retrospectiva | `e22-retro.png` | `docs/05-IMPLEMENTACION.md` §9 lleno |
 
@@ -57,6 +57,9 @@
 > `git log`. Las capturas de Linear y de Hermes (E-01, E-02, E-03, E-05, E-09, E-10,
 > E-11, E-12) solo las puede tomar quien tenga esa sesión abierta; el inventario está
 > en `evidencias/demo/README.md`.
+>
+> **Entrega sin papel:** el checklist (E-16) y el acta (E-21) se firman en digital con
+> `docs/para-firmar.html` y se entregan como PDF/PNG. E-20 no se entrega (ver tabla).
 
 ---
 

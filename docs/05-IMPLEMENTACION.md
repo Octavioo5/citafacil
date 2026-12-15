@@ -137,7 +137,8 @@ y la clave de la dueña**, y cada bloque se marca cuando **ella** lo hace:
 | 3 | Qué hacer si algo falla | Guardar captura y avisar |
 
 Se cierra con una **cita real creada por Aurora** desde su celular. Esa es la prueba de
-que la implementación sirve (evidencia E-20).
+que la implementación sirve (evidencia E-19). La sesión de capacitación no se entrega
+como foto (E-20); queda registrada en este documento y en el acta.
 
 ## 8. Acta de entrega
 
